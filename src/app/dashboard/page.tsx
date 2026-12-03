@@ -59,6 +59,13 @@ export default async function UserDashboard() {
     deviceId: lk.deviceId ?? null,
   }));
 
+  // Refunded Stripe customer: a Stripe-minted key (has stripeId) that was disabled,
+  // and no currently active access. A later Dodo purchase makes the subscription
+  // active again, which clears this notice automatically.
+  const hasRefundedStripeKey =
+    !isPremiumActive &&
+    (await licenseKeysCol.countDocuments({ email: user.email!, stripeId: { $exists: true, $ne: null }, status: "disabled" })) > 0;
+
   const { price: currentLifetimePrice, slotsTaken: currentSlotsTaken, nextPrice } = await fetchLifetimePricingForDisplay();
 
   return (
@@ -79,8 +86,20 @@ export default async function UserDashboard() {
           <div className={styles.planBadge}>{planName}</div>
         </header>
 
+        {hasRefundedStripeKey && (
+          <div className={styles.dashboardCard} style={{ marginBottom: "24px" }}>
+            <h3>Your license key has expired</h3>
+            <p className={styles.cardText}>
+              Your previous payment was refunded, so your old license key is no longer valid.
+              Please contact us on{" "}
+              <a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Discord</a>{" "}
+              or via our <a href="/contact">contact form</a> and we&apos;ll help you get access again.
+            </p>
+          </div>
+        )}
+
         {isFree && (
-          <PricingSection 
+          <PricingSection
             userEmail={user.email || ''} 
             lifetimePrice={currentLifetimePrice}
             slotsTaken={currentSlotsTaken}
@@ -146,8 +165,8 @@ export default async function UserDashboard() {
               </div>
               <h3>Billing & Invoices</h3>
             </div>
-            <p className={styles.cardText}>Manage invoices, subscription status, and payment methods via {usesStripe ? 'Stripe' : 'Dodo Payments'}.</p>
-            {usesStripe ? (
+            <p className={styles.cardText}>Manage invoices, subscription status, and payment methods via {usesStripe && !hasRefundedStripeKey ? 'Stripe' : 'Dodo Payments'}.</p>
+            {usesStripe && !hasRefundedStripeKey ? (
               <BillingPortalButton className={styles.secondaryButton} />
             ) : (
               <a href="https://customer.dodopayments.com" target="_blank" rel="noopener noreferrer" style={{ width: '100%', marginTop: '20px' }}>

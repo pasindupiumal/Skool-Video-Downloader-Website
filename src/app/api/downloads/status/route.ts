@@ -12,9 +12,6 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const deviceId = url.searchParams.get("deviceId");
     const licenseKey = licenseKeyFrom(req, url.searchParams.get("licenseKey"));
-    const ipKey = ipKeyFrom(req);
-    // Fire-and-forget: remembers the device's network for the admin view.
-    recordDeviceNetwork(deviceId, ipKey).catch(() => {});
 
     if (licenseKey) {
       const license = await checkLicenseKey(licenseKey, deviceId);
@@ -36,6 +33,11 @@ export async function GET(req: Request) {
         plan: license.plan,
       });
     }
+
+    const ipKey = ipKeyFrom(req);
+    // Fire-and-forget: remembers a free device's network for the admin view.
+    // License holders returned above and don't need it.
+    recordDeviceNetwork(deviceId, ipKey).catch(() => {});
 
     const userEmail = await resolveUserEmail(req);
     if (userEmail) {

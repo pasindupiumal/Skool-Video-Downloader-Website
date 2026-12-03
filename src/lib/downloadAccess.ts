@@ -70,21 +70,22 @@ function deviceMismatch(): LicenseCheck {
 
 // The extension can't send our site's cookies cross-origin reliably, so it
 // reads the NextAuth session cookie itself and forwards it as a Bearer token.
+// The token is tried first because it's what the extension sends and is the
+// cheaper check; the website cookie is the fallback.
 export async function resolveUserEmail(req: Request): Promise<string | null> {
-  const session = await getServerSession(authOptions);
-  if (session?.user?.email) return session.user.email;
-
   const authHeader = req.headers.get("Authorization") || req.headers.get("x-session-token");
   const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : authHeader;
-  if (!token || !process.env.NEXTAUTH_SECRET) return null;
-
-  try {
-    const decoded = await decode({ token, secret: process.env.NEXTAUTH_SECRET });
-    return decoded?.email || null;
-  } catch (err) {
-    console.error("Failed to decode session token:", err);
-    return null;
+  if (token && process.env.NEXTAUTH_SECRET) {
+    try {
+      const decoded = await decode({ token, secret: process.env.NEXTAUTH_SECRET });
+      if (decoded?.email) return decoded.email;
+    } catch (err) {
+      console.error("Failed to decode session token:", err);
+    }
   }
+
+  const session = await getServerSession(authOptions);
+  return session?.user?.email || null;
 }
 
 export async function findUserWithAccess(email: string): Promise<{ user: UserDoc; isPremium: boolean } | null> {

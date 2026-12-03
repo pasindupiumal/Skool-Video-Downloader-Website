@@ -52,6 +52,14 @@ export async function fetchLifetimePricing(): Promise<LifetimePricing> {
   return getLifetimePricing(activeLifetimeSales);
 }
 
+// For cached (ISR) pages. While the price is frozen it doesn't depend on the
+// database. With tiers on, this throws if the database is unreachable, so Next
+// keeps serving the last good page instead of caching a fallback price.
+export async function fetchLifetimePricingForCachedPage(): Promise<LifetimePricing> {
+  if (!TIERED_PRICING_ENABLED) return getLifetimePricing(0);
+  return fetchLifetimePricing();
+}
+
 // Display-only variant for pages: if the database is down, show the starting
 // tier instead of taking the whole page down with a 500.
 //
