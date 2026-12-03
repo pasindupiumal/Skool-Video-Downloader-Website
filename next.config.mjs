@@ -70,6 +70,17 @@ const nextConfig = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      // "/" is cached for everyone without a login cookie; visitors with one get
+      // the per-request page, which checks the session. The URL stays "/".
+      beforeFiles: ["next-auth.session-token", "__Secure-next-auth.session-token"].map((cookie) => ({
+        source: "/",
+        has: [{ type: "cookie", key: cookie }],
+        destination: "/home-signed-in",
+      })),
+    };
+  },
   async redirects() {
     return [
       // Canonical host is www; send the bare domain there (301).
