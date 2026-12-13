@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { signOut } from "next-auth/react";
+import { clearSignedInCookie, markSignedInCookie } from "@/lib/auth-hint";
 import styles from "./dashboard.module.css";
 
 interface NavbarProps {
@@ -11,6 +12,10 @@ interface NavbarProps {
 
 export default function DashboardNavbar({ userEmail, userName }: NavbarProps) {
   const displayName = userName || userEmail;
+
+  useEffect(() => {
+    markSignedInCookie();
+  }, []);
 
   return (
     <nav className={styles.navbar}>
@@ -33,7 +38,10 @@ export default function DashboardNavbar({ userEmail, userName }: NavbarProps) {
             {displayName}
           </span>
           <button
-            onClick={() => signOut({ callbackUrl: "/" })}
+            onClick={() => {
+              clearSignedInCookie();
+              signOut({ callbackUrl: "/" });
+            }}
             className={styles.logoutBtn}
           >
             Logout

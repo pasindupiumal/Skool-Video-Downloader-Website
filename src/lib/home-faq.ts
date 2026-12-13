@@ -1,4 +1,4 @@
-import { MONTHLY_PRICE } from "@/lib/site";
+import { MONTHLY_PRICE, REFUND_DAYS } from "@/lib/site";
 import type { FaqItem } from "@/lib/seo";
 
 // Must mirror the visible FAQ on the homepage (src/app/page.tsx) so the
@@ -9,7 +9,7 @@ export const HOME_FAQ: FaqItem[] = [
   { q: "What do I get with the Lifetime Pro plan?", a: "You get unlimited downloads, all supported players, email support, all future feature updates, and priority feature requests, with a one-time payment." },
   { q: "Is it really a one-time payment?", a: `Yes, the Lifetime plan is a one-time payment. Pay once, with no monthly fees or yearly renewals. If you prefer flexible billing, the Monthly plan is $${MONTHLY_PRICE}/mo with no contract.` },
   { q: "How is the payment being processed?", a: "We use Dodo Payments and Stripe for secure checkout. We don't store your payment info directly." },
-  { q: "Do you offer refunds?", a: "Yes! We offer a 14-day refund policy, no questions asked. If you are not happy with your purchase for any reason, email us at hello@skoolvideosaver.com within 14 days of your purchase and we will refund you." },
+  { q: "Do you offer refunds?", a: `Yes — our Standard Monthly plan includes a ${REFUND_DAYS}-day no-questions-asked refund policy. Email us at hello@skoolvideosaver.com within ${REFUND_DAYS} days of your Monthly purchase and we will refund you. One-time Lifetime Pro purchases are non-refundable, so please test the extension with your 5 free downloads first.` },
   { q: "Do I need Skool Video Saver?", a: "It's a good fit if you want to keep a private copy of your Skool lessons, watch them offline, and not lose them when a cohort closes or a membership ends." },
   { q: "I already use free extensions?", a: "Skool cohorts close and memberships expire. We help you keep a private copy for offline learning. Skool Video Saver handles Skool, YouTube, Loom, Vimeo, and Wistia videos in one tool, and processes them locally in your browser." },
   { q: "Does it work with private communities?", a: "Yes! It respects your Skool login and downloads from private cohorts you have access to." },

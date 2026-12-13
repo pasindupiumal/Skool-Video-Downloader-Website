@@ -8,6 +8,7 @@ interface PricingSectionProps {
   userEmail: string;
   lifetimePrice: number;
   slotsTaken: number;
+  slotsTotal: number;
   nextPrice: number;
 }
 
@@ -15,8 +16,10 @@ export default function PricingSection({
   userEmail, 
   lifetimePrice, 
   slotsTaken, 
+  slotsTotal,
   nextPrice 
 }: PricingSectionProps) {
+  const fillPercentage = Math.min(100, Math.round((slotsTaken / slotsTotal) * 100));
   const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -96,13 +99,12 @@ export default function PricingSection({
           
           <div style={{ margin: '15px 0', fontSize: '13px', color: '#333' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontWeight: '500' }}>
-              <span>{slotsTaken}/10 Early-Bird Slots</span>
+              <span>{slotsTaken}/{slotsTotal} Early-Bird Slots</span>
               <span style={{ color: '#d97706' }}>Next: ${nextPrice}</span>
             </div>
             <div style={{ height: '6px', background: '#ebecedcc', borderRadius: '3px', overflow: 'hidden' }}>
-              <div style={{ height: '100%', background: '#d97706', width: `${slotsTaken * 10}%` }}></div>
+              <div style={{ height: '100%', background: '#d97706', width: `${fillPercentage}%` }}></div>
             </div>
-            <p style={{ fontSize: '11px', marginTop: '6px', color: '#666' }}>Price increases by $10 every 10 sales</p>
           </div>
 
           <ul className={styles.planFeatures}>

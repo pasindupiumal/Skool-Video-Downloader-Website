@@ -7,15 +7,20 @@ import {
   FREE_DOWNLOADS,
   LIFETIME_PRICE,
   MONTHLY_PRICE,
+  REFUND_DAYS,
   SITE_NAME,
   SITE_URL,
 } from "@/lib/site";
 import { aboutPageSchema, jsonLd } from "@/lib/seo";
+import HeaderAuthActions from "@/components/HeaderAuthActions";
 import SiteFooter from "@/components/SiteFooter";
 
+const ABOUT_TITLE = `About ${SITE_NAME} | Skool Video Downloader`;
+const ABOUT_DESCRIPTION = `Built by ${AUTHOR.name}. Save Skool videos locally as MP4 in Chrome, Edge, Brave & Opera. ${FREE_DOWNLOADS} free downloads, $${MONTHLY_PRICE}/mo (${REFUND_DAYS}-day refund) or $${LIFETIME_PRICE} lifetime.`;
+
 export const metadata: Metadata = {
-  title: `About ${SITE_NAME} | Independent Skool Video Downloader`,
-  description: `Learn who builds ${SITE_NAME} (${AUTHOR.name}), how local browser MP4 saving works across Chrome, Edge, Brave, and Opera, our pricing ($${MONTHLY_PRICE}/mo or $${LIFETIME_PRICE} one-time), and support.`,
+  title: ABOUT_TITLE,
+  description: ABOUT_DESCRIPTION,
   alternates: { canonical: '/about' },
   openGraph: {
     type: 'website',
@@ -26,12 +31,18 @@ export const metadata: Metadata = {
     description: `Built by ${AUTHOR.name}. Saves Skool lessons locally in your browser with ${FREE_DOWNLOADS} downloads in total on the free trial. Not affiliated with Skool.`,
     images: [{ url: `${SITE_URL}/opengraph-image.jpg`, width: 1200, height: 630, alt: SITE_NAME }],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: ABOUT_TITLE,
+    description: ABOUT_DESCRIPTION,
+    images: [`${SITE_URL}/opengraph-image.jpg`],
+  },
 };
 
 export default function AboutPage() {
   return (
     <>
-      <link rel="stylesheet" href="/assets/css/dmca.css" />
+      <link rel="stylesheet" href="/assets/css/dmca.css?v=3" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(aboutPageSchema()) }} />
 
       <div className="page-index site-layout">
@@ -46,29 +57,30 @@ export default function AboutPage() {
               <a href="/#pricing">Pricing</a>
               <a href="/blog">Guides</a>
             </nav>
-            <div className="header-actions">
-              <a href="/login">
-                <button className="button button--secondary button--small">Login</button>
-              </a>
-              <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                <button className="button button--primary button--small">Get It Now</button>
-              </a>
-            </div>
+            <HeaderAuthActions />
           </div>
         </header>
 
         <main className="site-main">
+          <section className="inner-hero">
+            <div className="inner-hero-wrap">
+              <nav className="inner-crumbs" aria-label="Breadcrumb">
+                <a href="/">Home</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">About</span>
+              </nav>
+              <h1>About {SITE_NAME}</h1>
+              <p className="inner-hero-sub">
+                Independent browser extension built by {AUTHOR.name} and operated by Foundry One LLC for saving Skool lessons locally as MP4 files.
+              </p>
+              <div className="inner-meta">
+                <time dateTime="2026-12-13">Last updated: December 13, 2026</time>
+              </div>
+            </div>
+          </section>
+
           <div className="blog-layout">
             <article className="blog-article">
-              <a className="blog-back-link" href="/">← Back to Home</a>
-
-              <header className="blog-article-header">
-                <h1 className="blog-article-title">About {SITE_NAME}</h1>
-                <div className="blog-article-meta">
-                  <time dateTime="2026-11-23">Updated: November 23, 2026</time>
-                </div>
-              </header>
-
               <div className="blog-article-content">
                 <p className="blog-paragraph">
                   <strong className="blog-strong">{SITE_NAME}</strong> is an independent desktop browser extension built by{' '}
@@ -78,15 +90,43 @@ export default function AboutPage() {
                 </p>
 
                 <h2 className="blog-h2">Quick Facts</h2>
-                <ul className="blog-paragraph" style={{ paddingLeft: '20px' }}>
-                  <li><strong className="blog-strong">Product name:</strong> {SITE_NAME} (also searched as Skool Video Saver or Skool Video Downloader)</li>
-                  <li><strong className="blog-strong">Developer:</strong> {AUTHOR.name} ({AUTHOR.jobTitle})</li>
-                  <li><strong className="blog-strong">Supported browsers:</strong> Chrome, Edge, Brave, and Opera (Windows, macOS, Linux)</li>
-                  <li><strong className="blog-strong">Supported players:</strong> Skool native player (Mux/HLS), YouTube, Loom, Vimeo, and Wistia embeds</li>
-                  <li><strong className="blog-strong">Video processing:</strong> Local inside your browser — videos are never uploaded to our servers</li>
-                  <li><strong className="blog-strong">Pricing:</strong> {FREE_DOWNLOADS} downloads in total free trial, then ${MONTHLY_PRICE}/month or ${LIFETIME_PRICE} one-time Lifetime Pro (14-day refund policy)</li>
-                  <li><strong className="blog-strong">Support:</strong> <a className="blog-link" href="mailto:hello@skoolvideosaver.com">hello@skoolvideosaver.com</a> and <a className="blog-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Discord</a></li>
-                </ul>
+                <dl className="inner-facts-grid">
+                  <div className="inner-fact-card">
+                    <dt>Product Name</dt>
+                    <dd>{SITE_NAME} (also searched as Skool Video Saver or Skool Video Downloader)</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Developer</dt>
+                    <dd>{AUTHOR.name} ({AUTHOR.jobTitle})</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Operator</dt>
+                    <dd>Foundry One LLC (United States)</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Supported Browsers</dt>
+                    <dd>Chrome, Edge, Brave, and Opera (Windows, macOS, Linux)</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Supported Players</dt>
+                    <dd>Skool native player (Mux/HLS), YouTube, Loom, Vimeo, and Wistia embeds</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Video Processing</dt>
+                    <dd>Local inside your browser — videos are never uploaded to our servers</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Pricing</dt>
+                    <dd>{FREE_DOWNLOADS} downloads in total free trial, then ${MONTHLY_PRICE}/month ({REFUND_DAYS}-day refund) or ${LIFETIME_PRICE} one-time Lifetime Pro (no refunds on Lifetime)</dd>
+                  </div>
+                  <div className="inner-fact-card">
+                    <dt>Support</dt>
+                    <dd>
+                      <a className="blog-link" href="mailto:hello@skoolvideosaver.com">hello@skoolvideosaver.com</a> and{' '}
+                      <a className="blog-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Discord</a>
+                    </dd>
+                  </div>
+                </dl>
 
                 <h2 className="blog-h2">Who Builds {SITE_NAME}</h2>
                 <p className="blog-paragraph">
@@ -115,11 +155,23 @@ export default function AboutPage() {
                   <a className="blog-link" href="/contact">contact form</a>, or join our{' '}
                   <a className="blog-link" href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Discord community</a>.
                   You can also browse our <a className="blog-link" href="/blog">guides &amp; tutorials</a>,{' '}
-                  <a className="blog-link" href="/refund-policy">14-day refund policy</a>, or{' '}
+                  <a className="blog-link" href="/refund-policy">refund policy ({REFUND_DAYS}-day Monthly; no refunds on Lifetime)</a>, or{' '}
                   <a className="blog-link" href="/pricing.md">markdown pricing sheet</a>.
                 </p>
               </div>
             </article>
+
+            <aside className="inner-help-strip" aria-label="Next steps">
+              <div className="inner-help-copy">
+                <strong>Ready to try {SITE_NAME}?</strong>
+                <span>Start with {FREE_DOWNLOADS} downloads in total on the free trial. {REFUND_DAYS}-day refund on Monthly; no refunds on Lifetime Pro.</span>
+              </div>
+              <div className="inner-help-actions">
+                <a className="button button--primary button--small" href="/#pricing">See Pricing</a>
+                <a className="button button--secondary button--small" href="/blog">Browse Guides</a>
+                <a className="button button--secondary button--small" href="/contact">Contact Support</a>
+              </div>
+            </aside>
           </div>
         </main>
 

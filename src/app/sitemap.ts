@@ -7,14 +7,14 @@ import { SITE_URL as BASE_URL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${BASE_URL}/`, lastModified: '2026-11-23' },
-    { url: `${BASE_URL}/blog`, lastModified: '2026-11-23' },
-    { url: `${BASE_URL}/about`, lastModified: '2026-11-23' },
-    { url: `${BASE_URL}/contact`, lastModified: '2026-11-07' },
-    { url: `${BASE_URL}/privacy`, lastModified: '2026-11-06' },
-    { url: `${BASE_URL}/terms`, lastModified: '2026-11-23' },
-    { url: `${BASE_URL}/refund-policy`, lastModified: '2026-11-07' },
-    { url: `${BASE_URL}/dmca`, lastModified: '2026-11-07' },
+    { url: `${BASE_URL}/`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/blog`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/about`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/contact`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/privacy`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/terms`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/refund-policy`, lastModified: '2026-12-13' },
+    { url: `${BASE_URL}/dmca`, lastModified: '2026-12-13' },
   ];
 
   const postsDirectory = path.join(process.cwd(), 'content/blog');

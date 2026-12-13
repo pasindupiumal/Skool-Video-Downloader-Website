@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { createCheckoutSession } from '@/lib/dodopayments';
 import { createStripeCheckoutSession } from '@/lib/stripe';
-import { fetchLifetimePricing } from "@/lib/pricing";
+import { LIFETIME_PRICING } from "@/lib/pricing";
 import { rateLimit, clientIp } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
@@ -33,9 +33,7 @@ export async function POST(request: Request) {
     // regardless, so existing customers on either gateway keep syncing.
     const gateway = process.env.PAYMENT_GATEWAY === 'stripe' ? 'stripe' : 'dodo';
 
-    // The lifetime price climbs with sales, so it's computed server-side at
-    // checkout time — never trusted from the client.
-    const priceInDollars = planId === 'lifetime' ? (await fetchLifetimePricing()).price : undefined;
+    const priceInDollars = planId === 'lifetime' ? LIFETIME_PRICING.price : undefined;
 
     const baseUrl =
       process.env.NEXT_PUBLIC_BASE_URL || process.env.NEXTAUTH_URL || new URL(request.url).origin;

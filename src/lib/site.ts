@@ -15,3 +15,4 @@ export const SITE_NAME = "Video Saver for Skool";
 export const FREE_DOWNLOADS = 5;
 export const MONTHLY_PRICE = 25;
 export const LIFETIME_PRICE = 49;
+export const REFUND_DAYS = 7;

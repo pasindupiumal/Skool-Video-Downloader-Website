@@ -1,14 +1,14 @@
 import React from 'react';
-import { CHROME_STORE_URL, SITE_URL, SITE_NAME, MONTHLY_PRICE } from "@/lib/site";
-import { jsonLd, blogCollectionSchema, breadcrumbSchema } from "@/lib/seo";
+import { CHROME_STORE_URL, LIFETIME_PRICE, MONTHLY_PRICE, REFUND_DAYS, SITE_NAME, SITE_URL } from "@/lib/site";
+import { jsonLd, blogCollectionSchema, breadcrumbSchema, faqSchema } from "@/lib/seo";
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import HeaderAuthActions from "@/components/HeaderAuthActions";
 import SiteFooter from "@/components/SiteFooter";
+import BlogHubFilter from "@/components/blog/BlogHubFilter";
 
 export const metadata: Metadata = {
   title: 'Skool Video Downloader Blog: Guides & Comparisons (2026)',
@@ -26,7 +26,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@skoolvideosaver',
     title: 'Skool Video Downloader Guides & Comparisons (2026)',
     description: 'How to save Skool videos as MP4, which tools exist, and what the rules are. 5 free downloads included.',
     images: [`${SITE_URL}/opengraph-image.jpg`],
@@ -38,52 +37,92 @@ type Post = {
   title: string;
   description: string;
   category: string;
+  users?: string;
   readingTime: string;
   lastUpdated?: string;
   date?: string;
   [key: string]: unknown;
 };
 
-// Reader goals, in the order we want to present them. Titles and one-liners are written for the hub.
-const PATHS: { slug: string; goal: string; blurb: string; tag: string }[] = [
-  { slug: 'how-to-download-skool-videos', goal: 'Save a lesson as an MP4', blurb: 'The full walkthrough: install, click Download, pick a quality. Covers every supported player and what to do when the button is missing.', tag: 'Start here' },
-  { slug: 'download-skool-videos-free', goal: 'Try it before paying', blurb: 'What the 5 free downloads include, how they compare with other free options, and when upgrading makes sense.', tag: 'Free plan' },
-  { slug: 'download-loom-videos-from-skool', goal: 'Save a Loom video', blurb: 'How embedded Loom lessons work in Skool, respecting creator settings, and saving videos you can play as MP4.', tag: 'Loom' },
-  { slug: 'save-skool-course-before-membership-expires', goal: 'Archive a course before access ends', blurb: 'A checklist for backing up classroom lessons and call replays while your membership is still active.', tag: 'Checklist' },
-  { slug: 'skool-video-downloader-alternatives', goal: 'Compare the tools', blurb: 'Two other extensions and the open-source yt-dlp, compared on players, free limits and price from their public listings.', tag: 'Comparison' },
-  { slug: 'yt-dlp-vs-extension-for-skool-videos', goal: 'Use the terminal instead', blurb: 'The yt-dlp workflow for Skool, how to fix HTTP 403 errors, and when an extension saves you the manual steps.', tag: 'Technical' },
+// Pure Guides & Player tutorials (6 non-overlapping guides)
+const GUIDE_PATHS: { slug: string; goal: string; blurb: string; tag: string }[] = [
+  { slug: 'how-to-download-skool-videos', goal: 'Save a lesson as an MP4', blurb: 'The full 4-step walkthrough: install, click Download, pick a quality. Covers all 5 players and troubleshooting.', tag: 'Start here' },
+  { slug: 'download-skool-videos-free', goal: 'Try it before paying', blurb: 'What the 5 downloads in total free trial includes, how free alternatives compare, and when upgrading pays off.', tag: 'Free plan' },
+  { slug: 'download-loom-videos-from-skool', goal: 'Save a Loom video', blurb: 'How embedded Loom lessons work in Skool, respecting creator settings, and saving accessible videos as MP4.', tag: 'Loom' },
+  { slug: 'download-vimeo-videos-from-skool', goal: 'Save a Vimeo video', blurb: 'How domain-locked Vimeo embeds work inside Skool classrooms and how to save accessible lessons locally as MP4.', tag: 'Vimeo' },
+  { slug: 'download-wistia-videos-from-skool', goal: 'Save a Wistia video', blurb: 'How embedded Wistia HLS players stream inside Skool lessons and how to save videos locally as MP4 without uploads.', tag: 'Wistia' },
+  { slug: 'save-skool-course-before-membership-expires', goal: 'Archive a course before expiry', blurb: 'An interactive checklist for backing up classroom lessons and call replays while your membership is still active.', tag: 'Checklist' },
 ];
 
-const QUICK_ANSWERS: { q: string; a: React.ReactNode }[] = [
+const QUICK_ANSWERS: { q: string; a: React.ReactNode; plain: string }[] = [
   {
     q: 'Can you download videos from Skool?',
     a: <>Skool has no built-in download button for most lessons. A browser extension such as Video Saver for Skool can save lessons you already have access to as MP4 files. Start with the <Link href="/blog/how-to-download-skool-videos">step-by-step guide</Link>.</>,
+    plain: 'Skool has no built-in download button for most lessons. A browser extension such as Video Saver for Skool can save lessons you already have access to as MP4 files. Start with the step-by-step guide.',
   },
   {
     q: 'Which video players are covered?',
-    a: <>Video Saver for Skool supports Skool&apos;s native player (Mux/HLS) and YouTube, Loom, Vimeo and Wistia embeds playing in your logged-in session. See the <Link href="/blog/download-loom-videos-from-skool">Loom guide</Link> for creator settings and troubleshooting.</>,
+    a: <>Video Saver for Skool supports Skool&apos;s native player (Mux/HLS) and YouTube, Loom, Vimeo and Wistia embeds playing in your logged-in session. See our player guides for <Link href="/blog/download-loom-videos-from-skool">Loom</Link>, <Link href="/blog/download-vimeo-videos-from-skool">Vimeo</Link>, and <Link href="/blog/download-wistia-videos-from-skool">Wistia</Link>.</>,
+    plain: "Video Saver for Skool supports Skool's native player (Mux/HLS) and YouTube, Loom, Vimeo and Wistia embeds playing in your logged-in session. See our player guides for Loom, Vimeo, and Wistia.",
   },
   {
     q: 'Is there a free way to do it?',
-    a: <>Video Saver for Skool includes 5 downloads in total, then costs ${MONTHLY_PRICE}/month or $49 one-time for Lifetime Pro. The open-source yt-dlp is free if you are comfortable in a terminal. See the <Link href="/blog/download-skool-videos-free">free-plan guide</Link>.</>,
+    a: <>Video Saver for Skool includes 5 downloads in total, then costs ${MONTHLY_PRICE}/month or ${LIFETIME_PRICE} one-time for Lifetime Pro. The open-source yt-dlp is free if you are comfortable in a terminal. See the <Link href="/blog/download-skool-videos-free">free-plan guide</Link>.</>,
+    plain: `Video Saver for Skool includes 5 downloads in total, then costs $${MONTHLY_PRICE}/month or $${LIFETIME_PRICE} one-time for Lifetime Pro. The open-source yt-dlp is free if you are comfortable in a terminal. See the free-plan guide.`,
   },
   {
     q: 'Is it legal?',
     a: <>It depends on your country&apos;s copyright rules and your community&apos;s terms. The tool is meant for personal offline study of content you can already access, not for sharing or reselling. This is general information, not legal advice. Read <Link href="/blog/is-it-legal-to-download-skool-videos">the full explanation</Link>.</>,
+    plain: "It depends on your country's copyright rules and your community's terms. The tool is meant for personal offline study of content you can already access, not for sharing or reselling. This is general information, not legal advice. Read the full explanation.",
   },
   {
     q: 'Does it work on a phone or tablet?',
     a: <>No. Video Saver for Skool is a desktop extension for Chromium browsers (Chrome, Brave, Edge, Opera). Download on a computer, then copy the MP4 to your device.</>,
+    plain: 'No. Video Saver for Skool is a desktop extension for Chromium browsers (Chrome, Brave, Edge, Opera). Download on a computer, then copy the MP4 to your device.',
   },
 ];
+
+const VS_CARD_META: Record<string, { badge: string; tag: string }> = {
+  'skoolvideosaver-vs-serp-skool-video-download': {
+    badge: 'Ecosystem Audit',
+    tag: '4 CWS listings · $37/mo',
+  },
+  'video-saver-for-skool-vs-downloader-for-skool': {
+    badge: 'Head-to-Head',
+    tag: '$37/mo · No refunds',
+  },
+  'video-saver-for-skool-vs-skool-backup': {
+    badge: 'Head-to-Head',
+    tag: '$9.99/mo · Chrome-only',
+  },
+  'video-saver-for-skool-vs-keep-my-course': {
+    badge: 'Head-to-Head',
+    tag: '$29.99 + $10 · Transcripts',
+  },
+  'video-saver-for-skool-vs-skool-video-download-tools': {
+    badge: 'Head-to-Head',
+    tag: '$25 one-time · No YouTube',
+  },
+  'video-saver-for-skool-vs-skoolharbor': {
+    badge: 'Head-to-Head',
+    tag: '$7.99/mo · 4.8★ CWS',
+  },
+  'video-saver-for-skool-vs-skool-content-downloader': {
+    badge: 'Risk Audit',
+    tag: '$30 crypto · Off-store ZIP',
+  },
+  'yt-dlp-vs-extension-for-skool-videos': {
+    badge: 'CLI vs Extension',
+    tag: '$0 open-source · Terminal',
+  },
+};
 
 function readTimeFor(content: string) {
   const words = content.replace(/[#*`|>-]/g, ' ').split(/\s+/).filter(Boolean).length;
   return `${Math.max(3, Math.ceil(words / 200))} min read`;
 }
 
-export default async function BlogList() {
-  const session = await getServerSession(authOptions);
+export default function BlogList() {
   const dir = path.join(process.cwd(), 'content/blog');
   const posts: Post[] = fs
     .readdirSync(dir)
@@ -99,9 +138,16 @@ export default async function BlogList() {
 
   const bySlug = (slug: string) => posts.find((p) => p.slug === slug);
   const orderedSlugs = [
-    ...PATHS.map((p) => p.slug),
+    ...GUIDE_PATHS.map((p) => p.slug),
+    'skool-video-downloader-alternatives',
+    'skoolvideosaver-vs-serp-skool-video-download',
     'video-saver-for-skool-vs-downloader-for-skool',
+    'video-saver-for-skool-vs-skool-backup',
+    'video-saver-for-skool-vs-keep-my-course',
     'video-saver-for-skool-vs-skool-video-download-tools',
+    'video-saver-for-skool-vs-skoolharbor',
+    'video-saver-for-skool-vs-skool-content-downloader',
+    'yt-dlp-vs-extension-for-skool-videos',
     'is-it-legal-to-download-skool-videos',
   ];
   const ordered = orderedSlugs.map(bySlug).filter(Boolean) as Post[];
@@ -115,15 +161,13 @@ export default async function BlogList() {
     .sort()
     .pop();
 
+  const guideCards = GUIDE_PATHS.map((p) => ({ meta: p, post: bySlug(p.slug) })).filter(
+    (item): item is { meta: (typeof GUIDE_PATHS)[number]; post: Post } => Boolean(item.post)
+  );
   const comparisons = allOrdered.filter((p) => p.category === 'Comparisons');
-  const legalFaq = allOrdered.filter((p) => p.category !== 'Comparisons' && !PATHS.some((x) => x.slug === p.slug));
-
-  const loginButton = session
-    ? `<a href="/dashboard"><button class="button button--secondary button--small">Dashboard</button></a>`
-    : `<a href="/login"><button class="button button--secondary button--small">Login</button></a>`;
-  const getItNowButton = session
-    ? `<a href="/dashboard" target="_blank"><button class="button button--primary button--small">Get It Now</button></a>`
-    : `<a href="${CHROME_STORE_URL}" target="_blank" rel="noopener noreferrer"><button class="button button--primary button--small">Get It Now</button></a>`;
+  const masterComparison = comparisons.find((p) => p.slug === 'skool-video-downloader-alternatives');
+  const vsComparisons = comparisons.filter((p) => p.slug !== 'skool-video-downloader-alternatives');
+  const legalFaq = allOrdered.filter((p) => p.category !== 'Comparisons' && !GUIDE_PATHS.some((x) => x.slug === p.slug));
 
   const schemas = [
     blogCollectionSchema(allOrdered as any, lastUpdated),
@@ -131,7 +175,104 @@ export default async function BlogList() {
       { name: 'Home', path: '/' },
       { name: 'Guides', path: '/blog' },
     ]),
+    faqSchema(QUICK_ANSWERS.map((item) => ({ q: item.q, a: item.plain }))),
   ];
+
+  const guidesSection = (
+    <section className="hub-section" id="paths" aria-labelledby="paths-h">
+      <div className="hub-sec-head">
+        <div>
+          <h2 id="paths-h">Guides &amp; player tutorials</h2>
+          <p className="hub-sub">Step-by-step walkthroughs for every supported Skool video player, our free trial, and pre-expiry archival.</p>
+        </div>
+      </div>
+      <div className="hub-paths">
+        {guideCards.map(({ meta, post }) => (
+          <Link key={meta.slug} href={`/blog/${meta.slug}`} className="hub-path">
+            <span className="hub-path-tag">{meta.tag}</span>
+            <h3>{meta.goal}</h3>
+            <p>{meta.blurb}</p>
+            <div className="hub-path-meta">
+              <span>{post.readingTime}</span>
+              <strong>Read guide →</strong>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+
+  const comparisonsSection = (
+    <section className="hub-section" id="comparisons" aria-labelledby="cmp-h">
+      <div className="hub-sec-head">
+        <div>
+          <h2 id="cmp-h">Tool comparisons</h2>
+          <p className="hub-sub">Every competitor detail is verified from live Chrome Web Store listings, vendor pricing/refund pages, and GitHub repositories. We build Video Saver for Skool, so read each breakdown with that disclosure in mind.</p>
+        </div>
+      </div>
+
+      {masterComparison && (
+        <Link href={`/blog/${masterComparison.slug}`} className="hub-featured">
+          <div className="hub-featured-body">
+            <div className="hub-featured-top">
+              <span className="hub-featured-badge">Master Comparison</span>
+              <span className="hub-featured-time">10+ tools · Interactive matrix · {masterComparison.readingTime}</span>
+            </div>
+            <h3>{masterComparison.title}</h3>
+            <p>{masterComparison.description}</p>
+          </div>
+          <span className="hub-featured-cta">Compare 10+ tools →</span>
+        </Link>
+      )}
+
+      <div className="hub-cmp-grid">
+        {vsComparisons.map((p) => {
+          const meta = VS_CARD_META[p.slug];
+          return (
+            <Link key={p.slug} href={`/blog/${p.slug}`} className="hub-cmp-card">
+              <div className="hub-cmp-top">
+                <span className="hub-cmp-badge">{meta?.badge || String(p.users || 'Head-to-Head')}</span>
+                {meta?.tag && <span className="hub-cmp-tag">{meta.tag}</span>}
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.description}</p>
+              <div className="hub-cmp-foot">
+                <span>{p.readingTime}</span>
+                <strong>Read comparison →</strong>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  const legalSection =
+    legalFaq.length > 0 ? (
+      <section className="hub-section" id="rules" aria-labelledby="rules-h">
+        <div className="hub-sec-head">
+          <div>
+            <h2 id="rules-h">Rules &amp; responsible use</h2>
+            <p className="hub-sub">Before you download, understand where personal offline study ends and prohibited redistribution begins.</p>
+          </div>
+        </div>
+        <div className="hub-list">
+          {legalFaq.map((p) => (
+            <Link key={p.slug} href={`/blog/${p.slug}`} className="hub-row">
+              <div className="hub-row-body">
+                <span className="hub-cmp-badge">Rules &amp; FAQ</span>
+                <h3>{p.title}</h3>
+                <p>{p.description}</p>
+              </div>
+              <div className="hub-row-meta">
+                <span>{p.readingTime}</span>
+                <strong>Read guide →</strong>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    ) : null;
 
   return (
     <div className="page-blog-list">
@@ -139,73 +280,103 @@ export default async function BlogList() {
       <style
         dangerouslySetInnerHTML={{
           __html: `
-        .page-blog-list { background:#f6f5f1; color:#0f172a; }
-        .hub-wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
-        .hub-hero { position:relative; overflow:hidden; padding:72px 0 64px; color:#fff; background:linear-gradient(135deg,#061640,#0b2a7a 60%,#2a1b86); }
-        .hub-hero::before { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px); background-size:46px 46px; -webkit-mask-image:radial-gradient(ellipse at 75% 0%,#000 10%,transparent 70%); mask-image:radial-gradient(ellipse at 75% 0%,#000 10%,transparent 70%); pointer-events:none; }
-        .hub-hero::after { content:""; position:absolute; right:-160px; top:-200px; width:640px; height:640px; border-radius:50%; background:radial-gradient(circle,rgba(99,102,241,.55),transparent 66%); pointer-events:none; }
-        .hub-hero .hub-wrap { position:relative; z-index:1; }
-        .hub-hero-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; }
-        .hub-eyebrow { display:inline-block; font-size:.8rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#0b1220; background:#9cc2ff; padding:5px 12px; border-radius:999px; margin-bottom:16px; }
-        .hub-hero h1 { font-size:clamp(2.1rem,4.2vw,3.25rem); font-weight:800; line-height:1.1; letter-spacing:-.03em; margin:0 0 16px; color:#fff; }
-        .hub-lede { font-size:1.125rem; line-height:1.65; color:rgba(255,255,255,.82); margin:0 0 24px; max-width:560px; }
-        .hub-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-        .hub-btn { display:inline-block; background:#0b63ff; color:#fff; font-weight:700; padding:13px 22px; border-radius:12px; text-decoration:none; transition:background .2s, transform .2s; }
-        .hub-btn:hover { background:#094fcc; transform:translateY(-1px); }
-        .hub-btn-ghost { display:inline-block; font-weight:600; color:#fff; padding:13px 6px; text-decoration:none; }
-        .hub-btn-ghost:hover { color:#9cc2ff; }
-        .hub-facts { display:flex; flex-wrap:wrap; gap:8px 20px; margin:26px 0 0; padding:0; list-style:none; font-size:.9rem; color:rgba(255,255,255,.8); }
-        .hub-facts li::before { content:"\\2713"; color:#9cc2ff; font-weight:800; margin-right:7px; }
-        .hub-start { background:#fff; color:#0f172a; border-radius:24px; padding:28px; box-shadow:0 28px 70px rgba(0,0,0,.35); position:relative; }
-        .hub-start-tag { font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#0a4fc4; }
-        .hub-start h2 { font-size:1.45rem; line-height:1.25; margin:8px 0 10px; font-weight:800; }
-        .hub-start p { color:#475569; line-height:1.6; margin:0 0 16px; font-size:.98rem; }
-        .hub-start ol { list-style:none; margin:0 0 20px; padding:0; counter-reset:s; display:grid; gap:10px; }
-        .hub-start li { counter-increment:s; display:flex; gap:12px; align-items:flex-start; font-size:.95rem; color:#334155; }
-        .hub-start li::before { content:counter(s); flex:0 0 26px; height:26px; border-radius:50%; background:#dbe8ff; color:#0b63ff; font-weight:800; font-size:.8rem; display:flex; align-items:center; justify-content:center; }
-        .hub-link { font-weight:700; color:#0a4fc4; text-decoration:none; }
-        .hub-link:hover { text-decoration:underline; }
-        .hub-section { padding:56px 0 8px; }
-        .hub-section h2 { font-size:1.75rem; font-weight:800; letter-spacing:-.015em; margin:0 0 8px; }
-        .hub-sub { color:#64748b; margin:0 0 28px; font-size:1.03rem; max-width:640px; line-height:1.6; }
-        .hub-paths { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-        .hub-path { display:flex; flex-direction:column; background:#fff; border:1px solid #e7e5df; border-radius:20px; padding:22px; text-decoration:none; color:inherit; transition:transform .2s, box-shadow .2s, border-color .2s; }
-        .hub-path { border-top:4px solid #0b63ff; }
-        .hub-path:nth-child(3n+2) { border-top-color:#7c3aed; }
-        .hub-path:nth-child(3n) { border-top-color:#059669; }
-        .hub-path:hover { transform:translateY(-3px); box-shadow:0 14px 34px rgba(15,23,42,.09); border-color:#c7d7f5; }
-        .hub-path-tag { align-self:flex-start; font-size:.72rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#475569; background:#f1efe9; padding:4px 10px; border-radius:999px; margin-bottom:14px; }
-        .hub-path h3 { font-size:1.15rem; font-weight:800; line-height:1.3; margin:0 0 8px; }
-        .hub-path p { color:#475569; font-size:.95rem; line-height:1.6; margin:0 0 16px; flex:1; }
-        .hub-path-meta { display:flex; justify-content:space-between; font-size:.85rem; color:#64748b; border-top:1px solid #efede7; padding-top:12px; }
-        .hub-path-meta strong { color:#0b63ff; }
-        .hub-list { background:#fff; border:1px solid #e7e5df; border-radius:20px; overflow:hidden; }
-        .hub-row { display:grid; grid-template-columns:1fr auto; gap:16px; align-items:center; padding:20px 24px; text-decoration:none; color:inherit; border-bottom:1px solid #efede7; transition:background .15s; }
+        .page-blog-list { background:#ffffff; color:#0d0d0d; overflow-x:clip; }
+        .hub-wrap { width:100%; max-width:1168px; margin:0 auto; padding:0 24px; }
+        .hub-hero { background:#fafafa; border-bottom:1px solid #e5e7eb; padding:40px 0 44px; color:#0d0d0d; }
+        .hub-hero-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr); gap:40px; align-items:center; }
+        .hub-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:13px; color:#52525b; margin-bottom:14px; }
+        .hub-meta-cat { font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#0b63ff; }
+        .hub-meta-sep { color:#d4d4d8; }
+        .hub-hero h1 { font-size:clamp(2rem,3.6vw,2.85rem); font-weight:800; line-height:1.1; letter-spacing:-.03em; margin:0 0 14px; color:#0d0d0d; }
+        .hub-lede { font-size:1.02rem; line-height:1.65; color:#52525b; margin:0 0 22px; max-width:560px; }
+        .hub-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+        .hub-btn { display:inline-flex; align-items:center; justify-content:center; background:#0b63ff; color:#ffffff; font-weight:600; font-size:14.5px; padding:11px 18px; border-radius:10px; text-decoration:none; border:1px solid #0b63ff; transition:background .15s, border-color .15s; }
+        .hub-btn:hover { background:#094fcc; border-color:#094fcc; }
+        .hub-btn-secondary { display:inline-flex; align-items:center; justify-content:center; background:#ffffff; color:#0d0d0d; border:1px solid #e5e7eb; font-weight:600; font-size:14.5px; padding:11px 18px; border-radius:10px; text-decoration:none; transition:background .15s, border-color .15s; }
+        .hub-btn-secondary:hover { background:#f5f5f4; border-color:#d4d4d8; }
+        .hub-facts { display:flex; flex-wrap:wrap; gap:8px 18px; margin:20px 0 0; padding:0; list-style:none; font-size:13px; color:#52525b; }
+        .hub-facts li::before { content:"\\2713"; color:#0b63ff; font-weight:700; margin-right:6px; }
+        .hub-start { background:#ffffff; color:#0d0d0d; border:1px solid #e5e7eb; border-radius:14px; padding:24px 26px; min-width:0; }
+        .hub-start-tag { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#0b63ff; }
+        .hub-start h2 { font-size:1.2rem; line-height:1.28; letter-spacing:-.02em; margin:6px 0 8px; font-weight:700; color:#0d0d0d; }
+        .hub-start p { color:#52525b; line-height:1.58; margin:0 0 16px; font-size:14px; }
+        .hub-start ol { list-style:none; margin:0 0 18px; padding:0; counter-reset:s; display:grid; gap:9px; }
+        .hub-start li { counter-increment:s; display:flex; gap:10px; align-items:flex-start; font-size:14px; color:#27272a; line-height:1.45; }
+        .hub-start li::before { content:counter(s); flex:0 0 22px; height:22px; border-radius:999px; background:#f5f5f4; border:1px solid #e5e7eb; color:#0d0d0d; font-weight:700; font-size:11.5px; display:flex; align-items:center; justify-content:center; }
+        .hub-link { font-size:14px; font-weight:600; color:#0b63ff; text-decoration:underline; text-decoration-color:rgba(11,99,255,.35); text-underline-offset:3px; text-decoration-thickness:1px; }
+        .hub-link:hover { text-decoration-color:#0b63ff; }
+        .hub-filter-shell { padding-top:32px; }
+        .hub-filter-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 16px; padding:14px 16px; background:#fafafa; border:1px solid #e5e7eb; border-radius:12px; }
+        .hub-filter-pills { display:flex; flex-wrap:wrap; gap:8px; }
+        .hub-filter-pill { display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; border:1px solid #e5e7eb; background:#ffffff; color:#3f3f46; font-family:inherit; font-size:13.5px; font-weight:600; line-height:1.2; cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
+        .hub-filter-pill:hover { border-color:#cbd5e1; color:#0d0d0d; background:#f5f5f4; }
+        .hub-filter-pill.is-active { background:#0d0d0d; border-color:#0d0d0d; color:#ffffff; }
+        .hub-filter-count { font-size:11.5px; font-weight:600; padding:1px 7px; border-radius:999px; background:#f4f4f5; color:#52525b; }
+        .hub-filter-pill.is-active .hub-filter-count { background:rgba(255,255,255,.18); color:#ffffff; }
+        .hub-filter-meta { font-size:13px; font-weight:500; color:#71717a; }
+        .hub-section { padding:40px 0 8px; scroll-margin-top:76px; }
+        .hub-section h2 { font-size:1.5rem; font-weight:700; letter-spacing:-.02em; margin:0 0 6px; color:#0d0d0d; scroll-margin-top:80px; }
+        .hub-sub { color:#52525b; margin:0 0 22px; font-size:.96rem; max-width:680px; line-height:1.6; }
+        .hub-paths { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+        .hub-path { display:flex; flex-direction:column; min-width:0; max-width:100%; overflow-wrap:break-word; background:#ffffff; border:1px solid #e5e7eb; border-radius:12px; padding:20px 22px; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s, box-shadow .15s; }
+        .hub-path:hover { border-color:#94a3b8; transform:translateY(-2px); box-shadow:0 6px 18px rgba(15,23,42,.05); }
+        .hub-path-tag { align-self:flex-start; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#52525b; background:#f5f5f4; padding:3px 9px; border-radius:6px; margin-bottom:12px; }
+        .hub-path h3 { font-size:1.02rem; font-weight:700; line-height:1.32; letter-spacing:-.01em; margin:0 0 8px; color:#0d0d0d; }
+        .hub-path p { color:#52525b; font-size:13.5px; line-height:1.58; margin:0 0 14px; flex:1; }
+        .hub-path-meta { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:#71717a; border-top:1px solid #f1f1f1; padding-top:10px; }
+        .hub-path-meta strong { color:#0b63ff; font-weight:600; }
+        .hub-featured { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:24px; align-items:center; background:#f4f8ff; border:1px solid #bfdbfe; border-radius:14px; padding:24px 28px; text-decoration:none; color:inherit; margin-bottom:16px; transition:border-color .15s, box-shadow .15s; }
+        .hub-featured:hover { border-color:#0b63ff; box-shadow:0 8px 24px rgba(11,99,255,.08); }
+        .hub-featured-body { min-width:0; }
+        .hub-featured-top { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px; }
+        .hub-featured-badge { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#0b63ff; background:#e8f1ff; padding:3px 9px; border-radius:6px; }
+        .hub-featured-time { font-size:12.5px; font-weight:500; color:#52525b; }
+        .hub-featured h3 { font-size:1.22rem; font-weight:700; letter-spacing:-.02em; line-height:1.3; margin:0 0 6px; color:#0d0d0d; }
+        .hub-featured p { margin:0; color:#3f3f46; font-size:14.5px; line-height:1.6; max-width:680px; }
+        .hub-featured-cta { display:inline-flex; align-items:center; white-space:nowrap; background:#0b63ff; color:#ffffff; font-weight:600; font-size:14px; padding:10px 18px; border-radius:10px; transition:background .15s; }
+        .hub-featured:hover .hub-featured-cta { background:#094fcc; }
+        .hub-cmp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+        .hub-cmp-card { display:flex; flex-direction:column; min-width:0; max-width:100%; overflow-wrap:break-word; background:#ffffff; border:1px solid #e5e7eb; border-radius:12px; padding:20px 22px; text-decoration:none; color:inherit; transition:border-color .15s, transform .15s, box-shadow .15s; }
+        .hub-cmp-card:hover { border-color:#94a3b8; transform:translateY(-2px); box-shadow:0 6px 18px rgba(15,23,42,.05); }
+        .hub-cmp-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+        .hub-cmp-badge { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#52525b; background:#f5f5f4; padding:3px 9px; border-radius:6px; }
+        .hub-cmp-tag { font-size:12px; font-weight:500; color:#52525b; }
+        .hub-cmp-card h3 { font-size:1.02rem; font-weight:700; letter-spacing:-.01em; line-height:1.35; margin:0 0 6px; color:#0d0d0d; }
+        .hub-cmp-card p { margin:0 0 14px; color:#52525b; font-size:13.5px; line-height:1.58; flex:1; }
+        .hub-cmp-foot { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:#71717a; border-top:1px solid #f1f1f1; padding-top:10px; }
+        .hub-cmp-foot strong { font-size:13px; font-weight:600; color:#0b63ff; }
+        .hub-list { background:#ffffff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; }
+        .hub-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:center; padding:20px 22px; text-decoration:none; color:inherit; border-bottom:1px solid #f1f1f1; transition:background .15s; }
         .hub-row:last-child { border-bottom:0; }
-        .hub-row:hover { background:#f8faff; }
-        .hub-row h3 { font-size:1.05rem; font-weight:700; margin:0 0 4px; line-height:1.35; }
-        .hub-row p { margin:0; color:#64748b; font-size:.92rem; line-height:1.55; }
-        .hub-row-meta { text-align:right; font-size:.82rem; color:#64748b; white-space:nowrap; }
-        .hub-row-meta strong { display:block; color:#0b63ff; margin-top:4px; }
-        .hub-faq { display:grid; gap:10px; max-width:820px; }
-        .hub-faq details { background:#fff; border:1px solid #e7e5df; border-radius:14px; padding:0 20px; }
-        .hub-faq summary { cursor:pointer; font-weight:700; padding:18px 0; list-style:none; display:flex; justify-content:space-between; gap:12px; }
+        .hub-row:hover { background:#fafafa; }
+        .hub-row-body { min-width:0; }
+        .hub-row-body .hub-cmp-badge { margin-bottom:8px; }
+        .hub-row h3 { font-size:1.05rem; font-weight:700; margin:0 0 4px; line-height:1.35; color:#0d0d0d; }
+        .hub-row p { margin:0; color:#52525b; font-size:13.5px; line-height:1.55; }
+        .hub-row-meta { text-align:right; font-size:12.5px; color:#71717a; white-space:nowrap; }
+        .hub-row-meta strong { display:block; color:#0b63ff; font-weight:600; margin-top:4px; }
+        .hub-faq { border-top:1px solid #e5e7eb; max-width:820px; }
+        .hub-faq details { border-bottom:1px solid #e5e7eb; }
+        .hub-faq summary { cursor:pointer; font-weight:600; font-size:1rem; padding:16px 0; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:16px; color:#0d0d0d; }
         .hub-faq summary::-webkit-details-marker { display:none; }
-        .hub-faq summary::after { content:"+"; font-size:1.3rem; color:#0b63ff; line-height:1; }
-        .hub-faq details[open] summary::after { content:"\\2212"; }
-        .hub-faq details p { margin:0 0 18px; color:#475569; line-height:1.65; }
-        .hub-faq a { color:#0b63ff; font-weight:600; }
-        .hub-standards { margin:56px 0 0; padding:22px 26px; background:#fff; border:1px solid #e7e5df; border-left:4px solid #0b63ff; border-radius:14px; color:#475569; line-height:1.65; font-size:.95rem; }
-        .hub-standards strong { color:#0f172a; }
-        .hub-standards a { color:#0b63ff; font-weight:600; }
-        .hub-cta { margin:56px 0 72px; background:#0f172a; border-radius:28px; padding:48px 32px; text-align:center; color:#fff; }
-        .hub-cta h2 { font-size:1.9rem; font-weight:800; margin:0 0 10px; color:#fff; }
-        .hub-cta p { color:#cbd5e1; max-width:560px; margin:0 auto 24px; line-height:1.6; }
+        .hub-faq summary::after { content:"+"; font-size:1.25rem; font-weight:400; color:#52525b; line-height:1; flex-shrink:0; transition:transform .2s; }
+        .hub-faq details[open] summary::after { transform:rotate(45deg); color:#0d0d0d; }
+        .hub-faq details p { margin:0 0 18px; color:#3f3f46; font-size:15px; line-height:1.68; }
+        .hub-faq a { color:#0b63ff; font-weight:500; text-decoration:underline; text-decoration-color:rgba(11,99,255,.35); text-underline-offset:3px; text-decoration-thickness:1px; }
+        .hub-faq a:hover { text-decoration-color:#0b63ff; }
+        .hub-standards { margin:44px 0 0; padding:16px 20px; background:#fafafa; border:1px solid #e5e7eb; border-radius:10px; color:#52525b; line-height:1.62; font-size:13.5px; }
+        .hub-standards strong { color:#0d0d0d; }
+        .hub-standards a { color:#0b63ff; font-weight:500; text-decoration:underline; text-decoration-color:rgba(11,99,255,.35); text-underline-offset:3px; text-decoration-thickness:1px; }
+        .hub-standards a:hover { text-decoration-color:#0b63ff; }
+        .hub-cta { margin:44px 0 72px; background:#0f172a; border-radius:16px; padding:44px 32px; text-align:center; color:#ffffff; }
+        .hub-cta h2 { font-size:1.75rem; font-weight:700; letter-spacing:-.02em; margin:0 0 10px; color:#ffffff; }
+        .hub-cta p { color:#cbd5e1; max-width:540px; margin:0 auto 24px; line-height:1.6; font-size:15px; }
         .hub-cta .hub-btn { margin:0 6px 8px; }
-        .hub-cta .hub-btn-alt { background:transparent; border:1px solid #ffffff40; }
-        .hub-cta .hub-btn-alt:hover { background:#ffffff14; }
-        @media (max-width:960px) { .hub-hero-grid { grid-template-columns:1fr; } .hub-paths { grid-template-columns:repeat(2,1fr); } }
-        @media (max-width:600px) { .hub-hero { padding:44px 0 28px; } .hub-paths { grid-template-columns:1fr; } .hub-row { grid-template-columns:1fr; } .hub-row-meta { text-align:left; } .hub-cta { padding:36px 20px; border-radius:22px; } }
+        .hub-cta .hub-btn-alt { display:inline-flex; align-items:center; justify-content:center; font-weight:600; font-size:14.5px; padding:11px 18px; border-radius:10px; color:#f8fafc; background:transparent; border:1px solid #334155; margin:0 6px 8px; transition:background .15s, border-color .15s; }
+        .hub-cta .hub-btn-alt:hover { background:rgba(255,255,255,.08); border-color:#64748b; }
+        @media (max-width:960px) { .hub-hero-grid { grid-template-columns:1fr; gap:28px; } .hub-paths { grid-template-columns:repeat(2,minmax(0,1fr)); } .hub-featured { grid-template-columns:1fr; } }
+        @media (max-width:720px) { .hub-cmp-grid { grid-template-columns:1fr; } }
+        @media (max-width:600px) { .hub-wrap { padding:0 16px; } .hub-hero { padding:28px 0 32px; } .hub-paths { grid-template-columns:1fr; } .hub-featured { padding:20px 18px; } .hub-featured-cta { justify-content:center; width:100%; } .hub-cmp-card { padding:18px; } .hub-row { grid-template-columns:1fr; } .hub-row-meta { text-align:left; } .hub-actions .hub-btn, .hub-actions .hub-btn-secondary { width:100%; white-space:normal; text-align:center; } .hub-cta { padding:32px 20px; border-radius:14px; } .hub-cta .hub-btn, .hub-cta .hub-btn-alt { width:100%; margin:0 0 10px; white-space:normal; text-align:center; } }
       `,
         }}
       />
@@ -222,7 +393,7 @@ export default async function BlogList() {
               <a href="/#pricing">Pricing</a>
               <a href="/blog" style={{ fontWeight: 600, color: '#0b63ff' }}>Guides</a>
             </nav>
-            <div className="header-actions" dangerouslySetInnerHTML={{ __html: loginButton + getItNowButton }} />
+            <HeaderAuthActions />
           </div>
         </header>
 
@@ -230,19 +401,27 @@ export default async function BlogList() {
           <section className="hub-hero">
             <div className="hub-wrap hub-hero-grid">
               <div>
-                <span className="hub-eyebrow">Guides{lastUpdated ? ` · Updated ${lastUpdated}` : ''}</span>
+                <div className="hub-meta">
+                  <span className="hub-meta-cat">Guides &amp; Comparisons</span>
+                  {lastUpdated && (
+                    <>
+                      <span className="hub-meta-sep">·</span>
+                      <span>Updated <time dateTime={lastUpdated}>{lastUpdated}</time></span>
+                    </>
+                  )}
+                </div>
                 <h1>Skool Video Downloader Guides &amp; Comparisons</h1>
                 <p className="hub-lede">
                   How to save Skool lessons and community replays as MP4 files, how the available tools differ, and what the rules are. Written by the team behind Video Saver for Skool, so product claims are labelled as ours.
                 </p>
                 <div className="hub-actions">
                   <a className="hub-btn" href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">Add to Chrome - 5 free downloads</a>
-                  <a className="hub-btn-ghost" href="#paths">Find the right guide ↓</a>
+                  <a className="hub-btn-secondary" href="#browse">Explore all {allOrdered.length} guides ↓</a>
                 </div>
                 <ul className="hub-facts">
                   <li>Skool native, YouTube, Loom, Vimeo, Wistia</li>
                   <li>Processed locally in your browser</li>
-                  <li>14-day refund</li>
+                  <li>{REFUND_DAYS}-day refund on Monthly (no refunds on Lifetime)</li>
                 </ul>
               </div>
               {pillar && (
@@ -251,7 +430,7 @@ export default async function BlogList() {
                   <h2>{pillar.title}</h2>
                   <p>{pillar.description}</p>
                   <ol>
-                    <li>Install the extension and sign in</li>
+                    <li>Install the extension and open Skool</li>
                     <li>Open the lesson or community post</li>
                     <li>Click Download on the video</li>
                     <li>Choose a quality and save the MP4</li>
@@ -263,67 +442,15 @@ export default async function BlogList() {
           </section>
 
           <div className="hub-wrap">
-            <section className="hub-section" id="paths" aria-labelledby="paths-h">
-              <h2 id="paths-h">What do you want to do?</h2>
-              <p className="hub-sub">Pick the goal closest to yours. Each guide answers one question in full.</p>
-              <div className="hub-paths">
-                {PATHS.map((p) => {
-                  const post = bySlug(p.slug);
-                  if (!post) return null;
-                  return (
-                    <Link key={p.slug} href={`/blog/${p.slug}`} className="hub-path">
-                      <span className="hub-path-tag">{p.tag}</span>
-                      <h3>{p.goal}</h3>
-                      <p>{p.blurb}</p>
-                      <div className="hub-path-meta">
-                        <span>{post.readingTime}</span>
-                        <strong>Read guide →</strong>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section className="hub-section" aria-labelledby="cmp-h">
-              <h2 id="cmp-h">Tool comparisons</h2>
-              <p className="hub-sub">Competitor details come from each tool&apos;s public Chrome Web Store listing, checked on the date shown in each article. We make Video Saver for Skool, so read these with that in mind.</p>
-              <div className="hub-list">
-                {comparisons.map((p) => (
-                  <Link key={p.slug} href={`/blog/${p.slug}`} className="hub-row">
-                    <div>
-                      <h3>{p.title}</h3>
-                      <p>{p.description}</p>
-                    </div>
-                    <div className="hub-row-meta">
-                      {p.readingTime}
-                      <strong>Read →</strong>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-
-            {legalFaq.length > 0 && (
-              <section className="hub-section" aria-labelledby="rules-h">
-                <h2 id="rules-h">Rules and responsible use</h2>
-                <p className="hub-sub">Before you download, know where personal study ends and redistribution begins.</p>
-                <div className="hub-list">
-                  {legalFaq.map((p) => (
-                    <Link key={p.slug} href={`/blog/${p.slug}`} className="hub-row">
-                      <div>
-                        <h3>{p.title}</h3>
-                        <p>{p.description}</p>
-                      </div>
-                      <div className="hub-row-meta">
-                        {p.readingTime}
-                        <strong>Read →</strong>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
+            <BlogHubFilter
+              totalCount={guideCards.length + comparisons.length + legalFaq.length}
+              guidesCount={guideCards.length}
+              comparisonsCount={comparisons.length}
+              legalCount={legalFaq.length}
+              guidesSection={guidesSection}
+              comparisonsSection={comparisonsSection}
+              legalSection={legalSection}
+            />
 
             <section className="hub-section" aria-labelledby="faq-h">
               <h2 id="faq-h">Quick answers</h2>
@@ -344,9 +471,9 @@ export default async function BlogList() {
 
             <section className="hub-cta" aria-label="Install the extension">
               <h2>Save your Skool lessons as MP4</h2>
-              <p>Test it on your own lessons with 5 free downloads. No credit card required. After that, ${MONTHLY_PRICE}/month or a one-time Lifetime Pro plan.</p>
+              <p>Test it on your own lessons with 5 downloads in total. No credit card required. After that, ${MONTHLY_PRICE}/month ({REFUND_DAYS}-day refund) or ${LIFETIME_PRICE} one-time Lifetime Pro (no refunds on Lifetime).</p>
               <a className="hub-btn" href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">Add to Chrome - 5 free downloads</a>
-              <a className="hub-btn hub-btn-alt" href="/#pricing">See pricing</a>
+              <a className="hub-btn-alt" href="/#pricing">See pricing</a>
             </section>
           </div>
         </main>

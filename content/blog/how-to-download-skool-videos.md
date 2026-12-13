@@ -2,7 +2,7 @@
 title: "How to Download Skool Videos to MP4 (Step-by-Step Guide)"
 seoTitle: "How to Download Skool Videos to MP4: Step-by-Step (2026)"
 date: "2026-05-06"
-lastUpdated: "2026-11-23"
+lastUpdated: "2026-12-13"
 author: "Pasindu Piumal"
 category: "Guides"
 users: "Pillar Guide"
@@ -15,7 +15,7 @@ keywords:
   - "download skool classroom lessons"
   - "skool mux m3u8 downloader"
   - "can you download videos from skool app"
-tldr: "First check if the creator enabled built-in downloads. Otherwise, install Video Saver for Skool, open a Skool lesson or post you can already play, and click Download to save an MP4 locally. Includes 5 downloads in total free, then $25/month or $49 one-time Lifetime Pro (14-day refund policy)."
+tldr: "First check if the creator enabled built-in downloads. Otherwise, install Video Saver for Skool, open a Skool lesson or post you can already play, and click Download to save an MP4 locally. Includes 5 downloads in total free, then $25/month (7-day refund) or $49 one-time Lifetime Pro (non-refundable)."
 description: "Save Skool lessons and community videos as MP4 in 4 steps. Covers Skool native, YouTube, Loom, Vimeo and Wistia, plus mobile and bulk FAQ. 5 free downloads."
 video_url: "/assets/videos/demo.mp4"
 quickFacts:
@@ -43,7 +43,7 @@ To save a Skool video as an MP4, you need an active Skool account with permissio
 
 - **Access to the lesson:** You must be able to play the video in your own Skool account.
 - **A desktop Chromium browser:** Chrome, Edge, Brave, or Opera on Windows, macOS, or Linux.
-- **The extension:** You get **5 downloads in total** on the free trial with no credit card and no sign-in required. Sign-in is requested only after you use all 5 free downloads, after which plans are **$25/month** or **$49 one-time** for Lifetime Pro (with a **14-day refund policy**).
+- **The extension:** You get **5 downloads in total** on the free trial with no credit card and no sign-in required. Sign-in is requested only after you use all 5 free downloads, after which plans are **$25/month** (with a **7-day refund policy**) or **$49 one-time** for Lifetime Pro (non-refundable).
 
 ## Step 0: Check If Your Creator Enabled Downloads
 
@@ -88,7 +88,7 @@ A browser can only offer a native **Save video as...** option when the page poin
 | **Vimeo** | Private or domain-restricted embed tied to Skool | Uses your active Skool session to pick a quality and save |
 | **Wistia** | Embedded player with custom player controls | Resolves the best available stream to an MP4 |
 
-Because a single Skool group may host module lessons on Mux, coaching replays on unlisted YouTube, and screen shares on Loom, a tool that handles only one player breaks mid-course. Video Saver for Skool covers all five hosts from one interface.
+Because a single Skool group may host module lessons on Mux, coaching replays on unlisted YouTube, and walkthroughs on Loom, Vimeo, or Wistia, a tool that handles only one player breaks mid-course. Video Saver for Skool covers all five hosts from one interface—and if you are troubleshooting a specific third-party embed, see our dedicated guides for [downloading Loom videos from Skool](/blog/download-loom-videos-from-skool), [downloading domain-locked Vimeo videos from Skool](/blog/download-vimeo-videos-from-skool), and [downloading Wistia videos from Skool](/blog/download-wistia-videos-from-skool).
 
 ## Ways to Download Skool Videos Compared
 
@@ -96,12 +96,12 @@ Depending on your budget and technical comfort, there are four realistic ways to
 
 | Method | Skool players | Effort | Cost |
 | :--- | :--- | :--- | :--- |
-| **Video Saver for Skool** (extension) | Native (Mux/HLS), YouTube, Loom, Vimeo, Wistia | One click per lesson | 5 downloads in total free, then $25/mo or $49 one-time Lifetime Pro (14-day refund) |
+| **Video Saver for Skool** (extension) | Native (Mux/HLS), YouTube, Loom, Vimeo, Wistia | One click per lesson | 5 downloads in total free, then $25/mo (7-day refund) or $49 Lifetime Pro (non-refundable) |
 | **`yt-dlp` + `ffmpeg`** | Any stream you supply a URL and cookies for | Manual DevTools + terminal steps per lesson | Free, open source |
 | **Online "paste a URL" sites** | Public Loom or YouTube links only | Low, but fails on private lessons | Free or ad-supported |
 | **Screen recording** (OBS, QuickTime) | Anything you can play | Real-time playback per video | Free |
 
-If you prefer a free terminal workflow and do not mind inspecting network requests, read [yt-dlp vs a browser extension for Skool videos](/blog/yt-dlp-vs-extension-for-skool-videos), including how to fix `HTTP 403 Forbidden` errors. To compare extensions side by side, read [Skool video downloader alternatives](/blog/skool-video-downloader-alternatives).
+If you prefer a free terminal workflow and do not mind inspecting network requests, read [yt-dlp vs a browser extension for Skool videos](/blog/yt-dlp-vs-extension-for-skool-videos), including how to fix HTTP 403 Forbidden errors. To compare extensions side by side, read [Skool video downloader alternatives](/blog/skool-video-downloader-alternatives).
 
 ## Can You Download Videos in the Skool App or Offline?
 
@@ -165,4 +165,4 @@ No. The extension relies on your logged-in Skool session and only saves videos y
 It depends on your country's copyright laws and your community's and Skool's terms. Video Saver for Skool is intended strictly for personal offline study of content you can already access, and redistribution is prohibited under our Terms. This is general information, not legal advice; read [is it legal to download Skool videos?](/blog/is-it-legal-to-download-skool-videos).
 
 ### How does Video Saver for Skool compare with other Skool downloaders?
-As of 7 November 2026 on the Chrome Web Store, Downloader for Skool (serp.co) lists 3 free downloads and plans from $37/month, and Skool Video Download Tools (A5) lists up to 3 free downloads with no published price. Video Saver for Skool includes 5 downloads in total free, supports YouTube embeds, and costs $25/month or $49 one-time for Lifetime Pro (with a 14-day refund policy). Read the full [alternatives comparison](/blog/skool-video-downloader-alternatives), [Video Saver for Skool vs Downloader for Skool](/blog/video-saver-for-skool-vs-downloader-for-skool), and [vs Skool Video Download Tools](/blog/video-saver-for-skool-vs-skool-video-download-tools).
+As of 7 November 2026 on the Chrome Web Store, Downloader for Skool (serp.co) lists 3 free downloads and plans from $37/month, and Skool Video Download Tools (A5) lists up to 3 free downloads with no published price. Video Saver for Skool includes 5 downloads in total free, supports YouTube embeds, and costs $25/month (7-day refund policy) or $49 one-time for Lifetime Pro (non-refundable). Read the full [alternatives comparison](/blog/skool-video-downloader-alternatives), [Video Saver for Skool vs Downloader for Skool](/blog/video-saver-for-skool-vs-downloader-for-skool), and [vs Skool Video Download Tools](/blog/video-saver-for-skool-vs-skool-video-download-tools).

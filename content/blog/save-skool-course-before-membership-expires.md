@@ -2,7 +2,7 @@
 title: "How to Save a Skool Course Before Your Membership Expires"
 seoTitle: "Save a Skool Course Before Membership Expires (2026)"
 date: "2026-11-07"
-lastUpdated: "2026-11-23"
+lastUpdated: "2026-12-13"
 author: "Pasindu Piumal"
 category: "Guides"
 users: "Archival Checklist"
@@ -72,7 +72,7 @@ Open the **Classroom** tab and count how many videos you want to archive. A few 
 | **Standard Monthly** | $25/month, unlimited downloads, cancel anytime | Archiving a full course within one month |
 | **Lifetime Pro** | $49 one-time (early-bird pricing; [current price](/#pricing)) | Members backing up multiple communities over time |
 
-All paid plans include a **14-day refund policy**. Technical users comfortable in a terminal who prefer a free, manual command-line approach can also compare [yt-dlp vs a browser extension for Skool videos](/blog/yt-dlp-vs-extension-for-skool-videos).
+Standard Monthly ($25/month) includes a **7-day refund policy**, while Lifetime Pro ($49 one-time) is **non-refundable** (test with the 5 free downloads first). Technical users comfortable in a terminal who prefer a free, manual command-line approach can also compare [yt-dlp vs a browser extension for Skool videos](/blog/yt-dlp-vs-extension-for-skool-videos).
 
 ### Step 2: Set up a clean folder structure
 Without leading numbers, operating systems sort video files alphabetically and scramble the module sequence. Create numbered folders with two-digit prefixes before saving your first MP4:

@@ -3,48 +3,108 @@ Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
-# AI search / answer-engine crawlers are welcome on the public marketing pages.
+# AI search / answer-engine crawlers and search engines are welcome on public marketing pages.
 User-agent: GPTBot
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
+
+User-agent: Claude-User
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /dashboard
 Disallow: /admin
 Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
+
+User-agent: Bingbot
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /home-signed-in
+Disallow: /image-replacer
+Disallow: /thank-you
 
 Sitemap: https://www.skoolvideosaver.com/sitemap.xml

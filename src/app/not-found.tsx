@@ -1,11 +1,17 @@
 import React from 'react';
-import { CHROME_STORE_URL, SITE_NAME } from "@/lib/site";
+import { SITE_NAME } from "@/lib/site";
+import HeaderAuthActions from "@/components/HeaderAuthActions";
 import SiteFooter from "@/components/SiteFooter";
+
+export const metadata = {
+  title: `Page Not Found | ${SITE_NAME}`,
+  robots: { index: false, follow: false },
+};
 
 export default function NotFound() {
   return (
     <>
-      <link rel="stylesheet" href="/assets/css/dmca.css" />
+      <link rel="stylesheet" href="/assets/css/dmca.css?v=3" />
       <div className="page-index site-layout">
         <header className="index-header">
           <div className="header-container">
@@ -18,29 +24,35 @@ export default function NotFound() {
               <a href="/#pricing">Pricing</a>
               <a href="/blog">Guides</a>
             </nav>
-            <div className="header-actions">
-              <a href="/login">
-                <button className="button button--secondary button--small">Login</button>
-              </a>
-              <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                <button className="button button--primary button--small">Get It Now</button>
-              </a>
-            </div>
+            <HeaderAuthActions />
           </div>
         </header>
 
         <main className="site-main">
-          <div className="blog-layout" style={{ textAlign: 'center', padding: '100px 20px' }}>
-            <article className="blog-article">
-              <div className="blog-article-content">
-                <h1 className="blog-article-title" style={{ marginBottom: '16px' }}>Page not found</h1>
-                <p className="blog-paragraph">
-                  Sorry, the page you are looking for does not exist or may have moved.
-                </p>
-                <div style={{ marginTop: '32px', display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <a href="/" className="button button--primary">Back to Home</a>
-                  <a href="/blog" className="button button--secondary">Browse Guides</a>
-                </div>
+          <section className="inner-hero">
+            <div className="inner-hero-wrap">
+              <nav className="inner-crumbs" aria-label="Breadcrumb">
+                <a href="/">Home</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Page Not Found</span>
+              </nav>
+              <h1>Page not found</h1>
+              <p className="inner-hero-sub">
+                We couldn&apos;t find the page you requested. Jump back to the homepage, browse our Skool download guides, or compare downloader tools below.
+              </p>
+            </div>
+          </section>
+
+          <div className="inner-404-wrap">
+            <article className="inner-404-card">
+              <span className="inner-404-badge">Error 404</span>
+              <p>
+                Sorry, the page you are looking for does not exist or may have moved. Use one of the links below to get back on track.
+              </p>
+              <div className="inner-404-actions">
+                <a href="/" className="button button--primary">Back to Home</a>
+                <a href="/blog" className="button button--secondary">Browse Guides</a>
+                <a href="/blog/skool-video-downloader-alternatives" className="button button--secondary">Compare Tools</a>
               </div>
             </article>
           </div>

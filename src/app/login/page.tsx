@@ -1,7 +1,4 @@
 import React, { Suspense } from 'react';
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import LoginClient from "./login-client";
 
 export const metadata = {
@@ -11,13 +8,7 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function Page() {
-  const session = await getServerSession(authOptions);
-  
-  if (session) {
-    redirect("/dashboard");
-  }
-  
+export default function Page() {
   return (
     <>
       <link rel="stylesheet" href="/assets/css/login.css" />

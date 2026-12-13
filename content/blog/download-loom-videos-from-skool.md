@@ -2,7 +2,7 @@
 title: "How to Download Loom Videos from Skool Lessons to MP4"
 seoTitle: "Download Loom Videos from Skool Lessons to MP4 (2026)"
 date: "2026-11-07"
-lastUpdated: "2026-11-23"
+lastUpdated: "2026-12-13"
 author: "Pasindu Piumal"
 category: "Guides"
 users: "Player Guide"
@@ -89,7 +89,7 @@ Check your community guidelines and ask the creator first. When a creator turns 
 Yes. Embedded Loom videos are saved as standard MP4 files containing both H.264 video and AAC audio at the best quality offered by the embed.
 
 ### Can I download Loom videos from Skool for free?
-Yes, within the free allowance of 5 downloads in total (one-time trial, no credit card required). After that, unlimited downloads cost $25/month or $49 one-time for Lifetime Pro, backed by a 14-day refund policy. See the [free-plan guide](/blog/download-skool-videos-free).
+Yes, within the free allowance of 5 downloads in total (one-time trial, no credit card required). After that, unlimited downloads cost $25/month (7-day refund policy) or $49 one-time for Lifetime Pro (non-refundable). See the [free-plan guide](/blog/download-skool-videos-free).
 
 ### Does it work on Loom videos in community posts and comments?
 Yes. The extension detects embedded Loom players on any Skool page you have opened—whether in the Classroom or the Community feed—once the player loads.
