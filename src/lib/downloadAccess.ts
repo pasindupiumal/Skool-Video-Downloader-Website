@@ -84,6 +84,11 @@ export async function resolveUserEmail(req: Request): Promise<string | null> {
     }
   }
 
+  const cookieHeader = req.headers.get("cookie") || "";
+  if (!cookieHeader.includes("next-auth.session-token")) {
+    return null;
+  }
+
   const session = await getServerSession(authOptions);
   return session?.user?.email || null;
 }

@@ -13,6 +13,7 @@ export const organizationSchema = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
+  legalName: "Foundry One LLC",
   url: SITE_URL,
   logo: `${SITE_URL}/icon.png`,
   description: "Independent browser extension that saves Skool classroom and community videos as MP4 files locally.",
@@ -32,7 +33,7 @@ export const organizationSchema = {
     worksFor: { "@id": `${SITE_URL}/#organization` },
     sameAs: [AUTHOR.url, AUTHOR.linkedin, AUTHOR.github],
   },
-  sameAs: ["https://x.com/skoolvideosaver", CHROME_STORE_URL, DISCORD_INVITE_URL],
+  sameAs: [CHROME_STORE_URL, DISCORD_INVITE_URL],
 };
 
 export const websiteSchema = {
@@ -62,7 +63,7 @@ export function homePageSchema() {
       height: 630,
     },
     inLanguage: "en",
-    dateModified: "2026-11-23",
+    dateModified: "2026-12-13",
   };
 }
 
@@ -76,9 +77,16 @@ export function softwareSchema(lifetimePrice: number | string) {
     description: `Chrome extension that downloads Skool videos (native Skool player, YouTube, Loom, Vimeo and Wistia) as MP4 files. Processing is local. ${FREE_DOWNLOADS} free downloads included.`,
     url: SITE_URL,
     image: `${SITE_URL}/opengraph-image.jpg`,
-    dateModified: "2026-11-23",
+    dateModified: "2026-12-13",
     applicationCategory: "BrowserApplication",
     operatingSystem: "Chrome, Edge, Brave, Opera (Windows, macOS, Linux)",
+    featureList: [
+      "Skool native player (Mux/HLS) MP4 downloads",
+      "Embedded YouTube, Loom, Vimeo, and Wistia video downloads",
+      "Local in-browser MP4 conversion with zero video uploads",
+      "Desktop support for Chrome, Edge, Brave, and Opera (Windows, macOS, Linux)",
+      `${FREE_DOWNLOADS} free trial downloads with no credit card required`,
+    ],
     downloadUrl: CHROME_STORE_URL,
     installUrl: CHROME_STORE_URL,
     publisher: { "@id": `${SITE_URL}/#organization` },
@@ -194,12 +202,14 @@ export function articleSchema(p: {
 export function howToSchema(p: {
   name: string;
   description: string;
+  url?: string;
   totalTime?: string;
   steps: { name: string; text: string }[];
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
+    ...(p.url ? { "@id": `${p.url}#howto`, url: p.url } : {}),
     name: p.name,
     description: p.description,
     totalTime: p.totalTime || "PT2M",

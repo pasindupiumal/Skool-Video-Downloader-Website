@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
-import { BLOCKED_MESSAGE, capByIpPool, getDeviceUsage, getEffectiveFreeUsage, ipKeyFrom, isDeviceBlocked, recordDeviceNetwork } from "@/lib/freeQuota";
+import {
+  BLOCKED_MESSAGE,
+  FREE_DOWNLOAD_LIMIT,
+  capUsageByIpDoc,
+  ipKeyFrom,
+  isDeviceDocBlocked,
+  loadDeviceAndIpDocs,
+  recordDeviceNetwork,
+  usageFromDeviceDoc,
+} from "@/lib/freeQuota";
 import { checkLicenseKey, findUserWithAccess, licenseKeyFrom, resolveUserEmail } from "@/lib/downloadAccess";
 
 export const dynamic = 'force-dynamic';
@@ -35,11 +44,8 @@ export async function GET(req: Request) {
     }
 
     const ipKey = ipKeyFrom(req);
-    // Fire-and-forget: remembers a free device's network for the admin view.
-    // License holders returned above and don't need it.
-    recordDeviceNetwork(deviceId, ipKey).catch(() => {});
-
     const userEmail = await resolveUserEmail(req);
+
     if (userEmail) {
       const access = await findUserWithAccess(userEmail);
       if (access) {
@@ -53,11 +59,20 @@ export async function GET(req: Request) {
           });
         }
 
-        if (await isDeviceBlocked(deviceId)) {
+        const { deviceDoc, ipPoolDoc } = await loadDeviceAndIpDocs(deviceId, ipKey);
+        if (deviceDoc && ipKey && deviceDoc.ipKey !== ipKey) {
+          recordDeviceNetwork(deviceId, ipKey).catch(() => {});
+        }
+        if (isDeviceDocBlocked(deviceDoc)) {
           return blockedResponse(access.user.email);
         }
 
-        const { used, limit } = await capByIpPool(await getEffectiveFreeUsage(access.user, deviceId), ipKey);
+        const deviceUsage = usageFromDeviceDoc(deviceDoc);
+        const combined = {
+          used: Math.max(access.user.downloadsUsed || 0, deviceUsage.used),
+          limit: Math.max(FREE_DOWNLOAD_LIMIT + (access.user.bonusDownloads || 0), deviceUsage.limit),
+        };
+        const { used, limit } = ipKey ? capUsageByIpDoc(combined, ipPoolDoc) : combined;
         return NextResponse.json({
           status: "free",
           remaining: Math.max(0, limit - used),
@@ -73,11 +88,16 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Missing device ID" }, { status: 400 });
     }
 
-    if (await isDeviceBlocked(deviceId)) {
+    const { deviceDoc, ipPoolDoc } = await loadDeviceAndIpDocs(deviceId, ipKey);
+    if (deviceDoc && ipKey && deviceDoc.ipKey !== ipKey) {
+      recordDeviceNetwork(deviceId, ipKey).catch(() => {});
+    }
+    if (isDeviceDocBlocked(deviceDoc)) {
       return blockedResponse();
     }
 
-    const { used, limit } = await capByIpPool(await getDeviceUsage(deviceId), ipKey);
+    const baseUsage = usageFromDeviceDoc(deviceDoc);
+    const { used, limit } = ipKey ? capUsageByIpDoc(baseUsage, ipPoolDoc) : baseUsage;
     return NextResponse.json({
       status: "anonymous",
       remaining: Math.max(0, limit - used),

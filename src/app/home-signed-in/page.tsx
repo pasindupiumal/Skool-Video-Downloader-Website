@@ -2,7 +2,7 @@ import React from 'react';
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import HomeView from "@/components/HomeView";
-import { fetchLifetimePricingForDisplay } from "@/lib/pricing";
+import { LIFETIME_PRICING } from "@/lib/pricing";
 
 export const metadata = {
   title: 'Skool Video Downloader - Save Skool Videos to MP4 (5 Free)',
@@ -17,5 +17,5 @@ export const dynamic = 'force-dynamic';
 
 export default async function SignedInHome() {
   const session = await getServerSession(authOptions);
-  return <HomeView session={Boolean(session)} pricing={await fetchLifetimePricingForDisplay()} />;
+  return <HomeView session={Boolean(session)} pricing={LIFETIME_PRICING} />;
 }

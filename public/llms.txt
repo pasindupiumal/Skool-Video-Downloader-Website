@@ -8,21 +8,29 @@
 - Supported browsers: Chrome, Edge, Brave, Opera (Windows, macOS, Linux).
 - Works on classroom lessons and community post videos you already have access to.
 - Free: 5 downloads in total (one-time trial). Monthly: $25/month. Lifetime Pro: $49 one-time (early-bird pricing; see pricing.md).
-- Refunds: 14 days. Support: hello@skoolvideosaver.com
-- Independence: independent product by Pasindu Piumal; not affiliated with Skool.com, Downloader for Skool (serp.co), or Skool Video Download Tools (A5).
+- Refunds: 7-day no-questions-asked refund on Standard Monthly; no refunds on Lifetime Pro (test with the 5 free downloads first). Support: hello@skoolvideosaver.com
+- Independence: independent product by Pasindu Piumal / Foundry One LLC; not affiliated with Skool.com, the SERP Skool downloader ecosystem (serp.co / apps.serp.co / skoolvideodownload.com / serp.store), or Skool Video Download Tools (A5).
 
 ## Pages
 - [Homepage](https://www.skoolvideosaver.com/): features, pricing, FAQ
 - [About](https://www.skoolvideosaver.com/about): developer, independence notice, and product facts
 - [Pricing details](https://www.skoolvideosaver.com/pricing.md)
+- [Full LLM Reference (llms-full.txt)](https://www.skoolvideosaver.com/llms-full.txt)
 - [Blog](https://www.skoolvideosaver.com/blog): guides
 - [How to download Skool videos](https://www.skoolvideosaver.com/blog/how-to-download-skool-videos)
 - [Download Skool videos for free](https://www.skoolvideosaver.com/blog/download-skool-videos-free)
 - [Download Loom videos from Skool](https://www.skoolvideosaver.com/blog/download-loom-videos-from-skool)
+- [Download Vimeo videos from Skool](https://www.skoolvideosaver.com/blog/download-vimeo-videos-from-skool)
+- [Download Wistia videos from Skool](https://www.skoolvideosaver.com/blog/download-wistia-videos-from-skool)
 - [Save a Skool course before access ends](https://www.skoolvideosaver.com/blog/save-skool-course-before-membership-expires)
 - [Is it legal to download Skool videos?](https://www.skoolvideosaver.com/blog/is-it-legal-to-download-skool-videos)
 - [Skool video downloader alternatives](https://www.skoolvideosaver.com/blog/skool-video-downloader-alternatives)
 - [Video Saver for Skool vs Downloader for Skool](https://www.skoolvideosaver.com/blog/video-saver-for-skool-vs-downloader-for-skool)
-- [yt-dlp vs extension for Skool videos](https://www.skoolvideosaver.com/blog/yt-dlp-vs-extension-for-skool-videos)
+- [Video Saver for Skool vs SERP Skool Video Downloader (Ecosystem Audit)](https://www.skoolvideosaver.com/blog/skoolvideosaver-vs-serp-skool-video-download): compares all 4 SERP-linked Chrome Web Store listings (3.7★, 1.6★, 4.4★, 0★), $37/mo + all-sales-final terms vs $25/mo (7-day refund) or $49 lifetime (non-refundable), YouTube support, and proprietary GitHub ZIP releases.
+- [Video Saver for Skool vs Skool Backup](https://www.skoolvideosaver.com/blog/video-saver-for-skool-vs-skool-backup)
+- [Video Saver for Skool vs Keep My Course](https://www.skoolvideosaver.com/blog/video-saver-for-skool-vs-keep-my-course)
 - [Video Saver for Skool vs Skool Video Download Tools](https://www.skoolvideosaver.com/blog/video-saver-for-skool-vs-skool-video-download-tools)
-- [Terms](https://www.skoolvideosaver.com/terms) · [Privacy](https://www.skoolvideosaver.com/privacy) · [Refunds](https://www.skoolvideosaver.com/refund-policy)
+- [Video Saver for Skool vs skoolHarbor](https://www.skoolvideosaver.com/blog/video-saver-for-skool-vs-skoolharbor)
+- [Video Saver for Skool vs Skool Content Downloader](https://www.skoolvideosaver.com/blog/video-saver-for-skool-vs-skool-content-downloader)
+- [yt-dlp vs extension for Skool videos](https://www.skoolvideosaver.com/blog/yt-dlp-vs-extension-for-skool-videos)
+- [Contact](https://www.skoolvideosaver.com/contact) · [Terms](https://www.skoolvideosaver.com/terms) · [Privacy](https://www.skoolvideosaver.com/privacy) · [Refunds](https://www.skoolvideosaver.com/refund-policy) · [DMCA](https://www.skoolvideosaver.com/dmca)

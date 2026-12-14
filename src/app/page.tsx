@@ -1,6 +1,6 @@
 import React from 'react';
 import HomeView from "@/components/HomeView";
-import { fetchLifetimePricingForCachedPage } from "@/lib/pricing";
+import { LIFETIME_PRICING } from "@/lib/pricing";
 
 export const metadata = {
   title: 'Skool Video Downloader - Save Skool Videos to MP4 (5 Free)',
@@ -8,10 +8,9 @@ export const metadata = {
   alternates: { canonical: '/' },
 };
 
-// Built once and served from the CDN, refreshed every 5 minutes. Signed-in
-// visitors are rewritten to /home-signed-in (see next.config.mjs).
-export const revalidate = 300;
+// Built once as static HTML. Signed-in visitors are rewritten to
+// /home-signed-in (see next.config.mjs).
 
-export default async function Home() {
-  return <HomeView session={false} pricing={await fetchLifetimePricingForCachedPage()} />;
+export default function Home() {
+  return <HomeView session={false} pricing={LIFETIME_PRICING} />;
 }

@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   title: "Skool Video Downloader & Saver - 5 Free Downloads",
   description: "Skool video downloader Chrome extension. Download Skool videos (native Skool, YouTube, Loom, Vimeo, Wistia) as MP4 files, processed locally. 5 free downloads to try.",
   keywords: ["skool video downloader", "skool video saver", "download skool videos", "save skool videos", "download skool lessons", "skool downloader"],
-  alternates: { canonical: "/" },
   openGraph: {
     title: "Skool Video Downloader & Saver | Video Saver for Skool",
     description: "Download Skool videos as private MP4 files. Works with native Skool, YouTube, Loom, Vimeo and Wistia. 5 free downloads.",
@@ -19,7 +18,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    site: "@skoolvideosaver",
     title: "Skool Video Downloader & Saver",
     description: "Download Skool videos as MP4. Native Skool, YouTube, Loom, Vimeo, Wistia. 5 free downloads.",
   },

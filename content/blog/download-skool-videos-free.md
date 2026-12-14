@@ -2,7 +2,7 @@
 title: "How to Download Skool Videos for Free (5 Free Downloads)"
 seoTitle: "Download Skool Videos for Free: 5 Free Downloads (2026)"
 date: "2026-11-07"
-lastUpdated: "2026-11-23"
+lastUpdated: "2026-12-13"
 author: "Pasindu Piumal"
 category: "Guides"
 users: "Free Plan Guide"
@@ -14,7 +14,7 @@ keywords:
   - "how to download skool videos for free"
   - "skool video downloader free trial"
   - "save skool videos free mp4"
-tldr: "Video Saver for Skool gives you 5 downloads in total with no credit card required and no watermarks. It is a one-time allowance that does not reset; after that, plans are $25/month or $49 one-time Lifetime Pro (14-day refund policy)."
+tldr: "Video Saver for Skool gives you 5 downloads in total with no credit card required and no watermarks. It is a one-time allowance that does not reset; after that, plans are $25/month (7-day refund) or $49 one-time Lifetime Pro (non-refundable)."
 description: "Can you download Skool videos for free? See what the 5 free downloads include, what counts toward the limit, and how free options compare."
 video_url: "/assets/videos/demo.mp4"
 quickFacts:
@@ -104,7 +104,7 @@ If you only need a few lessons, the 5 free downloads may be all you ever use. On
 | **Standard Monthly** | $25/month, unlimited downloads, cancel anytime | Archiving a single course within one month |
 | **Lifetime Pro** | $49 one-time (early-bird pricing; see [current price](/#pricing)) | Members in multiple Skool communities who archive over several months |
 
-A paid Lifetime Pro license key covers one device and includes all current Pro features and future updates for as long as the product exists. All paid purchases carry a **14-day refund policy**. If you are backing up a classroom before canceling, read our [course backup checklist](/blog/save-skool-course-before-membership-expires).
+A paid Lifetime Pro license key covers one device and includes all current Pro features and future updates for as long as the product exists. **Standard Monthly ($25/month)** includes a **7-day refund policy**, while **Lifetime Pro ($49 one-time)** is **non-refundable** (test with the 5 free downloads first). If you are backing up a classroom before canceling, read our [course backup checklist](/blog/save-skool-course-before-membership-expires).
 
 ## Frequently Asked Questions
 
@@ -124,7 +124,7 @@ No. They are a one-time allowance of 5 downloads in total and do not reset.
 All five supported players work during the free allowance: Skool's native player (Mux/HLS), YouTube, Loom, Vimeo, and Wistia embeds playing in your logged-in session.
 
 ### Can I get a refund if I upgrade and change my mind?
-Yes. Both Standard Monthly ($25/month) and Lifetime Pro ($49 one-time) include a 14-day refund policy. Email **hello@skoolvideosaver.com** within 14 days of purchase.
+Standard Monthly ($25/month) includes a 7-day no-questions-asked refund policy — email **hello@skoolvideosaver.com** within 7 days of purchase. Lifetime Pro ($49 one-time) is non-refundable (all Lifetime Pro sales are final), so test the extension with the 5 free downloads first before choosing Lifetime Pro.
 
 ### Can I use the free downloads on any Skool course?
 Only on lessons and community posts your logged-in Skool account already has access to, and only for personal offline study while respecting community rules. Read [is it legal to download Skool videos?](/blog/is-it-legal-to-download-skool-videos).

@@ -1,5 +1,5 @@
 import { createHash } from "crypto";
-import { anonymousDevicesCollection, usersCollection, UserDoc, BonusGrant } from "./db";
+import { anonymousDevicesCollection, usersCollection, AnonymousDeviceDoc, UserDoc, BonusGrant } from "./db";
 
 export const FREE_DOWNLOAD_LIMIT = 5;
 
@@ -61,6 +61,49 @@ export const BLOCKED_MESSAGE =
 export interface Usage {
   used: number;
   limit: number;
+}
+
+export interface DeviceAndIpDocs {
+  deviceDoc: AnonymousDeviceDoc | null;
+  ipPoolDoc: AnonymousDeviceDoc | null;
+}
+
+// Loads both the device record and its shared-network pool record in a single
+// MongoDB round-trip so /api/downloads/status does not issue 3 serial reads.
+export async function loadDeviceAndIpDocs(
+  deviceId: string | null | undefined,
+  ipKey: string | null | undefined
+): Promise<DeviceAndIpDocs> {
+  const ids = [deviceId, ipKey].filter((v): v is string => Boolean(v));
+  const uniqueIds = Array.from(new Set(ids));
+  if (uniqueIds.length === 0) {
+    return { deviceDoc: null, ipPoolDoc: null };
+  }
+  const anonymousDevices = await anonymousDevicesCollection();
+  const docs = await anonymousDevices.find({ _id: { $in: uniqueIds } }).toArray();
+  const byId = new Map(docs.map((d) => [d._id, d]));
+  return {
+    deviceDoc: deviceId ? byId.get(deviceId) ?? null : null,
+    ipPoolDoc: ipKey ? byId.get(ipKey) ?? null : null,
+  };
+}
+
+export function isDeviceDocBlocked(deviceDoc: AnonymousDeviceDoc | null): boolean {
+  return Boolean(deviceDoc?.blocked);
+}
+
+export function usageFromDeviceDoc(deviceDoc: AnonymousDeviceDoc | null): Usage {
+  return {
+    used: deviceDoc?.downloads || 0,
+    limit: FREE_DOWNLOAD_LIMIT + (deviceDoc?.bonusDownloads || 0),
+  };
+}
+
+export function capUsageByIpDoc(usage: Usage, ipPoolDoc: AnonymousDeviceDoc | null): Usage {
+  const poolLimit = IP_POOL_LIMIT + Math.max(0, usage.limit - FREE_DOWNLOAD_LIMIT);
+  const poolRemaining = Math.max(0, poolLimit - (ipPoolDoc?.downloads || 0));
+  const remaining = Math.min(Math.max(0, usage.limit - usage.used), poolRemaining);
+  return { used: usage.limit - remaining, limit: usage.limit };
 }
 
 export async function getDeviceUsage(deviceId: string | null | undefined): Promise<Usage> {

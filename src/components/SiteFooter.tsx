@@ -1,6 +1,6 @@
 import React from 'react';
 import './site-footer.css';
-import { CHROME_STORE_URL, DISCORD_INVITE_URL, SITE_NAME } from '@/lib/site';
+import { CHROME_STORE_URL, DISCORD_INVITE_URL, REFUND_DAYS, SITE_NAME } from '@/lib/site';
 
 export default function SiteFooter() {
   return (
@@ -58,25 +58,6 @@ export default function SiteFooter() {
                 </svg>
                 <span>Discord</span>
               </a>
-              <a
-                className="sf-pill"
-                href="https://x.com/skoolvideosaver"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow @skoolvideosaver on X"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width={14}
-                  height={14}
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M21.742 21.75l-7.563-11.179 7.056-8.321h-2.456l-5.691 6.714-4.54-6.714H2.359l7.29 10.776L2.25 21.75h2.456l6.035-7.118 4.818 7.118h6.191-.008zM7.739 3.818L18.81 20.182h-2.447L5.29 3.818h2.447z" />
-                </svg>
-                <span>@skoolvideosaver</span>
-              </a>
             </div>
           </div>
 
@@ -111,7 +92,7 @@ export default function SiteFooter() {
               <li><a href={DISCORD_INVITE_URL} target="_blank" rel="noopener noreferrer">Discord community</a></li>
               <li><a href="/privacy">Privacy policy</a></li>
               <li><a href="/terms">Terms of service</a></li>
-              <li><a href="/refund-policy">14-day refund policy</a></li>
+              <li><a href="/refund-policy">{REFUND_DAYS}-day refund policy</a></li>
               <li><a href="/dmca">DMCA &amp; removal</a></li>
             </ul>
           </nav>

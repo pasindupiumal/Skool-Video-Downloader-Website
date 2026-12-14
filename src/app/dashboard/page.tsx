@@ -5,7 +5,7 @@ import styles from './dashboard.module.css';
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { usersCollection, subscriptionsCollection, licenseKeysCollection } from "@/lib/db";
-import { fetchLifetimePricingForDisplay } from "@/lib/pricing";
+import { LIFETIME_PRICING } from "@/lib/pricing";
 import { isSubscriptionCurrentlyActive } from "@/lib/subscription";
 import { redirect } from "next/navigation";
 import DashboardNavbar from "./navbar";
@@ -21,19 +21,26 @@ export const metadata = {
 export default async function UserDashboard() {
   const session = await getServerSession(authOptions);
 
-  if (!session?.user) {
+  if (!session?.user?.email) {
     redirect("/login");
   }
 
+  const normalizedEmail = session.user.email.toLowerCase().trim();
   const users = await usersCollection();
-  const user = await users.findOne({ email: session.user.email! });
+  const user = await users.findOne({ email: normalizedEmail });
 
   if (!user) {
     redirect("/login");
   }
 
-  const subscriptions = await subscriptionsCollection();
-  const subscription = await subscriptions.findOne({ userId: user._id!.toString() });
+  const [subscriptions, licenseKeysCol] = await Promise.all([
+    subscriptionsCollection(),
+    licenseKeysCollection(),
+  ]);
+  const [subscription, rawLicenseKeys] = await Promise.all([
+    subscriptions.findOne({ userId: user._id!.toString() }),
+    licenseKeysCol.find({ email: user.email }).toArray(),
+  ]);
 
   const isPremiumActive = isSubscriptionCurrentlyActive(subscription);
   // "expired" specifically flags the case where our own currentPeriodEnd
@@ -51,8 +58,7 @@ export default async function UserDashboard() {
   const planName = subscription?.plan || "No Plan";
   const isFree = !isPremiumActive;
 
-  const licenseKeysCol = await licenseKeysCollection();
-  const licenseKeys = (await licenseKeysCol.find({ email: user.email! }).toArray()).map((lk) => ({
+  const licenseKeys = rawLicenseKeys.map((lk) => ({
     id: lk._id!.toString(),
     key: lk.key,
     plan: lk.plan,
@@ -64,9 +70,20 @@ export default async function UserDashboard() {
   // active again, which clears this notice automatically.
   const hasRefundedStripeKey =
     !isPremiumActive &&
-    (await licenseKeysCol.countDocuments({ email: user.email!, stripeId: { $exists: true, $ne: null }, status: "disabled" })) > 0;
+    rawLicenseKeys.some((lk) => lk.stripeId != null && lk.status === "disabled");
 
-  const { price: currentLifetimePrice, slotsTaken: currentSlotsTaken, nextPrice } = await fetchLifetimePricingForDisplay();
+  const createdAtDate = user.createdAt ? new Date(user.createdAt) : null;
+  const memberSince =
+    createdAtDate && !Number.isNaN(createdAtDate.getTime())
+      ? createdAtDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+      : null;
+
+  const {
+    price: currentLifetimePrice,
+    slotsTaken: currentSlotsTaken,
+    slotsTotal: currentSlotsTotal,
+    nextPrice,
+  } = LIFETIME_PRICING;
 
   return (
     <div className={styles.dashboardPage}>
@@ -103,6 +120,7 @@ export default async function UserDashboard() {
             userEmail={user.email || ''} 
             lifetimePrice={currentLifetimePrice}
             slotsTaken={currentSlotsTaken}
+            slotsTotal={currentSlotsTotal}
             nextPrice={nextPrice}
           />
         )}
@@ -121,9 +139,11 @@ export default async function UserDashboard() {
             <p className={styles.cardText}>
               Your subscription is currently <span className={styles.highlightText}>{subscriptionStatus}</span>.
             </p>
-            <div className={styles.meta}>
-              <span>Member since: {user.createdAt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-            </div>
+            {memberSince && (
+              <div className={styles.meta}>
+                <span>Member since: {memberSince}</span>
+              </div>
+            )}
           </div>
 
           {/* Downloads Card */}

@@ -45,6 +45,12 @@ const nextConfig = {
         ],
       },
       {
+        source: "/assets/videos/demo-poster.webp",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
         source: "/admin",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

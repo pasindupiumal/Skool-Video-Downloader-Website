@@ -1,10 +1,9 @@
 import React from 'react';
-import { CHROME_STORE_URL, DISCORD_INVITE_URL, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CHROME_STORE_URL, DISCORD_INVITE_URL, REFUND_DAYS, SITE_NAME, SITE_URL } from "@/lib/site";
 import { jsonLd, webPageSchema } from "@/lib/seo";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import "@/styles/shell.css";
 import "./contact.css";
+import HeaderAuthActions from "@/components/HeaderAuthActions";
 import SiteFooter from "@/components/SiteFooter";
 import ContactFormEnhancer from "./contact-form-enhancer";
 
@@ -21,11 +20,15 @@ export const metadata = {
     description: 'Questions about downloading Skool videos or your license? Contact the Video Saver for Skool team at hello@skoolvideosaver.com.',
     images: [{ url: `${SITE_URL}/opengraph-image.jpg`, width: 1200, height: 630, alt: SITE_NAME }],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Contact Video Saver for Skool - Support & Questions',
+    description: 'Questions about downloading Skool videos or your license? Contact the Video Saver for Skool team at hello@skoolvideosaver.com.',
+    images: [`${SITE_URL}/opengraph-image.jpg`],
+  },
 };
 
-export default async function Page() {
-  const session = await getServerSession(authOptions);
-  const actionHref = session ? '/dashboard' : CHROME_STORE_URL;
+export default function Page() {
 
   return (
     <>
@@ -53,24 +56,7 @@ export default async function Page() {
               <a href="/#pricing">Pricing</a>
               <a href="/blog">Guides</a>
             </nav>
-            <div className="header-actions">
-              {session ? (
-                <a href="/dashboard">
-                  <button className="button button--secondary button--small">Dashboard</button>
-                </a>
-              ) : (
-                <a href="/login">
-                  <button className="button button--secondary button--small">Login</button>
-                </a>
-              )}
-              <a
-                href={actionHref}
-                target="_blank"
-                rel={session ? undefined : 'noopener noreferrer'}
-              >
-                <button className="button button--primary button--small">Get It Now</button>
-              </a>
-            </div>
+            <HeaderAuthActions />
           </div>
         </header>
 
@@ -226,8 +212,8 @@ export default async function Page() {
                   <h2>Common requests</h2>
                   <div className="ct-quick-list">
                     <a href="/refund-policy" className="ct-quick-link">
-                      <strong>14-day refund</strong>
-                      <span>No-questions-asked refund within 14 days of purchase.</span>
+                      <strong>{REFUND_DAYS}-day Monthly refund</strong>
+                      <span>No-questions-asked refund within {REFUND_DAYS} days on Standard Monthly; no refunds on Lifetime Pro.</span>
                     </a>
                     <a href="/blog/how-to-download-skool-videos" className="ct-quick-link">
                       <strong>Video not detected?</strong>

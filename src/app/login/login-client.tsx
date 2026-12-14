@@ -1,10 +1,11 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { resumeCheckout } from "@/lib/resume-checkout";
+import { clearSignedInCookie, hasSignedInCookie, markSignedInCookie } from "@/lib/auth-hint";
 
 export default function LoginClient() {
   const [email, setEmail] = useState("");
@@ -14,6 +15,20 @@ export default function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const plan = searchParams.get("plan");
+
+  useEffect(() => {
+    if (!hasSignedInCookie()) return;
+    fetch("/api/auth/session")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.user) {
+          router.replace("/dashboard");
+        } else {
+          clearSignedInCookie();
+        }
+      })
+      .catch(() => {});
+  }, [router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,8 +46,11 @@ export default function LoginClient() {
       // anything else is a message thrown on purpose by authorize().
       setError(res.error === "CredentialsSignin" ? "Invalid email or password." : res.error);
       setLoading(false);
-    } else if (!(await resumeCheckout(plan))) {
-      router.push("/dashboard");
+    } else {
+      markSignedInCookie();
+      if (!(await resumeCheckout(plan))) {
+        router.push("/dashboard");
+      }
     }
   };
 
